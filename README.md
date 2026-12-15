@@ -22,3 +22,17 @@ Run `./gradlew clean build`. The distributable jar is under build/libs at the ro
 bash validation/lifecycle.sh "$LIBRARIES" "$JEI"
 bash validation/transform.sh "$LIBRARIES" "$JEI" "$MEZZCONFIG" "$LAUNCHWRAPPER" "$CREATE" "$ELEMENTALCRAFT" "$JER" "$IRON"
 ```
+
+## LAN benchmarks for ATM9 Expert
+
+Benchmarking is off by default. Replace the old jar on both ends. Use a separate test instance and one machine per comparison. Keep Java, RAM, graphics settings, power mode, server load and location in the world consistent. Keep each experiment in its own folder.
+
+For a full baseline, launch both server and client with `-Djec.benchmark=baseline`. This skips network caching, JEI cache startup and optimization mixins. Leave the client timers active. For optimized measurements remove the server flag and restart the server. Use `-Djec.benchmark=enabled` on the client. Include `-Djec.machine=ThinkPad` or `-Djec.machine=GamingPC` on the client in both modes. Network defaults to LAN. Override with `-Djec.network=VPN` for separate remote tests. A client-only baseline leaves any server optimizations active and must be analyzed separately.
+
+Use the multiplayer menu to join. After the world appears, open the player inventory once, then disconnect and rejoin. Wait for the second benchmark log entry before quitting. Repeat with five fresh Minecraft launches per mode. To measure a cold cache, rename the client recipewire-cache directory while Minecraft is closed. Let the cache save before restarting for a disk hit. Check the recorded cache state. Keep failed attempts and singleplayer sessions out of the comparison. Cross-check join times manually on an instance without JEC before publishing results.
+
+Each completed join writes one CSV and JSON pair in jec-benchmarks in the game directory. The inventory measurement updates the same pair. Run `python3 benchmark.py /path/to/jec-benchmarks > summary.csv` for per-machine, network, JVM, heap, first/repeat and cache-state counts, medians, ranges and percentage changes. Compare the same modpack and benchmark version only.
+
+Join time spans ConnectScreen opening through the first end-of-render tick after login with a player and no active screen. This approximates playability. The login split includes handshake and server work. Inventory time starts at screen opening and ends at the first post-render event, excluding input and screen construction. Packet time covers the main-thread recipe handler. JEI startup, Lucene refresh and per-plugin recipe registration can overlap. Do not sum those durations. Missing measurements are blank or null. Heap and garbage collection are JVM-wide. Cache bytes reflect files present at export and may precede an asynchronous save. No server address or player identity is exported.
+
+Run `bash validation/benchmark.sh "$LIBRARIES" "$JEI"` for simulated exports. The transform test checks enabled, baseline and default modes.

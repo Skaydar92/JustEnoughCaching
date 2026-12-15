@@ -48,6 +48,9 @@ public final class WarmCache {
     Packed grind;
     long used;
     private int hits,tipHits;
+    public static String benchmarkState="bypass";
+    public static int benchmarkAnvil,benchmarkTips;
+    public static void resetBenchmark(){benchmarkState="bypass";benchmarkAnvil=benchmarkTips=0;}
     private long started;
     private boolean warned;
     boolean fromDisk,queued;
@@ -80,6 +83,7 @@ public final class WarmCache {
                 saved=DiskCache.loadOnce(k);
             }
             saved.suppliers.open(recipes);
+            benchmarkState=same?"ram":saved.fromDisk?"disk":"cold";
             publishing=ch;ch.attr(PROOFS).set(saved.proofs);
             renderThread=Thread.currentThread();
             saved.batches.clear();saved.started=t;saved.hits=0;saved.tipHits=0;
@@ -98,6 +102,7 @@ public final class WarmCache {
             LOG.info("JEI batch {} {} ms for {} recipes across {} calls",e.getKey(),v[0]/1000000,v[1],v[2]);
         });
         c.batches.clear();
+        benchmarkAnvil=c.hits;benchmarkTips=c.tipHits;
         DiskCache.save(c);
         c.searchRam=true;
         LOG.info("JEI ready in {} ms, anvil inputs reused {}/{}, tooltip hits {}/{}, estimated {} MiB",

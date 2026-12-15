@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion":"0.8",
+  "package":"dev.justenoughcaching.mixin",
+  "plugin":"dev.justenoughcaching.BenchmarkGate",
+  "compatibilityLevel":"JAVA_17",
+  "client":["StarterTimer","SearchTimer","PacketTimer","PluginTimer"],
+  "injectors":{"defaultRequire":0}
+}

@@ -9,7 +9,7 @@ def jei = localJar('jeiJar','jei-1.20.1-forge-15.75.0.244.jar')
 def iron = localJar('ironJar','irons_spellbooks-1.20.1-3.16.4.jar')
 subprojects {
     apply plugin: 'java'
-    version = '0.15.0-alpha.1'
+    version = '0.16.0-alpha.1'
     group = 'dev.justenoughcaching'
     def cp = forge
     if (name != 'recipewire') cp = jei + cp
@@ -49,9 +49,9 @@ subprojects {
         check.dependsOn read
     }
 }
-version = '0.15.0-alpha.1'
+version = '0.16.0-alpha.1'
 dependencies {
-    compileOnly forge
+    compileOnly forge, jei
     subprojects.each { implementation project(it.path) }
 }
 compileJava { sourceCompatibility = '17'; targetCompatibility = '17'; options.compilerArgs.add('-proc:none') }
@@ -59,7 +59,7 @@ jar {
     archiveBaseName = 'JustEnoughCaching-1.20.1'
     from('LICENSE')
     subprojects.each { from it.sourceSets.main.output }
-    manifest.attributes('MixinConfigs':'jeicache.mixins.json,jeioptimizer.mixins.json')
+    manifest.attributes('MixinConfigs':'jeicache.mixins.json,jeioptimizer.mixins.json,jecbench.mixins.json')
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     duplicatesStrategy = DuplicatesStrategy.FAIL
