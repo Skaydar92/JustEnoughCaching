@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="MIT"
+[[mods]]
+modId="recipewire"
+version="0.14.0"
+displayName="Recipe Wire Cache"
+displayTest="IGNORE_ALL_VERSION"
+description="Caches Forge 1.20.1 recipe synchronization packets on dedicated servers and optionally on clients."
+[[dependencies.recipewire]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"

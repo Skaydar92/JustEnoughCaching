@@ -1,0 +1,17 @@
+# Local builds and test runs
+/build/
+*.class
+*.jar
+*.zip
+.gradle/
+logs/
+recipewire-cache/
+*.log
+*.hprof
+hs_err_pid*
+# Local development
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

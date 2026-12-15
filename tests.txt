@@ -1,0 +1,85 @@
+PASS: disk round trip, corruption, stale hash, identity and order
+PASS: 46 Forge fragments, 47942149 bytes
+PASS: delayed compression, new digest, compressed replay, variant separation and reset
+PASS: JER wait deferred only on guarded launch and drained once
+PASS: real JEI search snapshot, changed inputs and fresh value table
+PASS: arcane memo separated by identity, level and session
+PASS: audit mismatch blocks shortcuts and clears prior reference
+PASS: recipe comparison ignores order but detects changed and missing duplicates
+PASS: synthetic JEI supplier roles, order, duplicates, fallback and fresh session values
+PASS: fluid grouping matches 100 ordered full scans, including duplicates and missing fluids
+PASS: 101 ordered candidate comparisons with repeated values, duplicate keys, unknowns and misses
+PASS: active player separated, only exact graphics and account paths skipped
+PASS: group expansion state isolated, neighboring and same-name configs tracked
+PASS: per-server JEI bookmark/history changes ignored, settings and unrelated same names still tracked
+PASS: timestamp-only rewrite preserved session key, same-size timestamp-preserved edit detected, added/modified/removed paths
+PASS: raw and compressed round trips and damaged compressed data rejection
+PASS: digest handoff, config invalidation, anvil and 74084 grindstone rows with empty stack lists, truncated data rejection
+PASS: missing mod, wrong digest, reload race, disabled, hit and replay
+PASS: JVM 1 wrote compressed snapshot
+PASS: cross-process Lucene lookup with fresh values
+PASS: reconnect reuses disk index after remove/add in previous storage
+[16:05:47.491] [main/INFO] [recipewire/]: JEI search PATCH 30001 entries, 1 groups deleted, 1 written 
+[16:05:48.266] [main/INFO] [recipewire/]: JEI search PATCH 30102 entries, 1 groups deleted, 68 written 
+[16:05:48.756] [main/INFO] [recipewire/]: JEI search PATCH 30000 entries, 2 groups deleted, 1 written 
+PASS: incremental replacement, aliases, additions, shrinking, removal and large-delta fallback
+PASS: JVM 2 restored NBT, packed bytes, tooltip and supplier data, rejected changed inputs, corruption and truncation
+PASS: disk lifecycle create
+PASS: disk lifecycle hit
+PASS: disk lifecycle powah-change
+PASS: disk lifecycle property-change
+PASS: disk lifecycle property-change
+PASS: disk lifecycle hit
+PASS: disk lifecycle different-player
+PASS: disk lifecycle config-change
+PASS: disk lifecycle noTips
+PASS: disk lifecycle hit
+PASS: disk lifecycle mod-change
+PASS: disk lifecycle memory-only
+PASS: disk lifecycle damaged
+[16:05:40] [main/ERROR]: MixinBootstrap.doInit() called during a tweak constructor!
+[16:05:41] [main/WARN]: The requested compatibility level JAVA_17 is higher than the level supported by the active subsystem 'LaunchWrapper' which supports JAVA_8. This is not a supported configuration and instability may occur.
+HOOK consumeRecipes > handler$zzj000$recipewire$auditSpout
+HOOK consumeRecipes > redirect$zzj000$recipewire$originalSpout
+HOOK consumeRecipes > redirect$zzj000$recipewire$tank
+HOOK consumeRecipes > redirect$zzj000$recipewire$fluids
+APPLIED com.simibubi.create.compat.jei.category.SpoutCategory true
+HOOK getRecipeItems > redirect$zzk000$recipewire$scroll
+HOOK getRecipeItems > redirect$zzk000$recipewire$scroll
+HOOK lambda$getRecipeItems$3 > redirect$zzk000$recipewire$scroll
+HOOK lambda$getRecipeItems$0 > redirect$zzk000$recipewire$scroll
+HOOK lambda$getRecipeItems$0 > redirect$zzk000$recipewire$scroll
+APPLIED io.redspace.ironsspellbooks.jei.ArcaneAnvilJeiRecipe true
+HOOK getLootDataManager > handler$zza000$recipewire$beforeLoot
+HOOK getLootDataManager > redirect$zza000$recipewire$waitLoot
+APPLIED jeresources.util.LootTableHelper true
+HOOK init > handler$zzh000$recipewire$reset
+HOOK getRecipe > redirect$zzh000$recipewire$select
+HOOK getRecipe > redirect$zzh000$recipewire$probe
+APPLIED sirttas.elementalcraft.api.pureore.injector.AbstractPureOreRecipeInjector true
+HOOK lambda$removeRecipes$14 > redirect$zzi000$recipewire$remove
+HOOK lambda$addTypedRecipesExcluding$12 > redirect$zzi000$recipewire$exclude
+APPLIED com.simibubi.create.compat.jei.CreateJEI$CategoryBuilder true
+HOOK getTooltipStrings > handler$zzg000$recipewire$load
+HOOK getTooltipStrings > handler$zzg000$recipewire$save
+APPLIED mezz.jei.gui.ingredients.ListElementInfo true
+HOOK getGrindstoneRecipes > redirect$zzf000$recipewire$disenchant
+APPLIED mezz.jei.library.plugins.vanilla.grindstone.GrindstoneRecipeMaker true
+HOOK addRecipes > handler$zzc000$recipewire$begin
+HOOK addRecipes > handler$zzc000$recipewire$end
+HOOK addRecipe > redirect$zzc000$recipewire$ingredients
+APPLIED mezz.jei.library.recipes.RecipeManagerInternal true
+HOOK lambda$getBookEnchantmentRecipes$0 > redirect$zze000$recipewire$books
+APPLIED mezz.jei.library.plugins.vanilla.anvil.AnvilRecipeMaker true
+HOOK onRecipesUpdatedEvent > handler$zzd000$recipewire$updated
+HOOK onTagsUpdatedEvent > handler$zzd000$recipewire$tagsReady
+HOOK startIfReady > handler$zzd000$recipewire$done
+HOOK startIfReady > handler$zzd000$recipewire$done
+HOOK startIfReady > handler$zzd000$recipewire$open
+HOOK startIfReady > handler$zzd000$recipewire$done
+HOOK m_6213_ > handler$zzd000$recipewire$reload
+HOOK lambda$register$1 > handler$zzd000$recipewire$leave
+APPLIED mezz.jei.forge.startup.StartEventObserver true
+HOOK refresh > handler$zzb000$recipewire$restore
+HOOK refresh > handler$zzb000$recipewire$saveIndex
+APPLIED mezz.jei.common.search.LuceneSearchStorage true
