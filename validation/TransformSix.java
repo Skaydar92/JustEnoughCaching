@@ -18,7 +18,7 @@ public class TransformSix {
     Launch.classLoader.addClassLoaderExclusion("dev.recipewire.transform.");
     MixinBootstrap.init();
     MixinEnvironment.getDefaultEnvironment().setSide(MixinEnvironment.Side.CLIENT);
-    Mixins.addConfiguration("recipewire.mixins.json");
+    Mixins.addConfiguration("jeicache.mixins.json");Mixins.addConfiguration("jeioptimizer.mixins.json");
     var go=MixinEnvironment.class.getDeclaredMethod("gotoPhase",MixinEnvironment.Phase.class);
     go.setAccessible(true);go.invoke(null,MixinEnvironment.Phase.DEFAULT);
     var env=MixinEnvironment.getCurrentEnvironment();
@@ -30,8 +30,8 @@ public class TransformSix {
        ClassNode n=new ClassNode();new ClassReader(result).accept(n,0);
        boolean found=false;int hooks=0;boolean direct=false;
        for(var m:n.methods){
-         if(m.name.contains("recipewire"))found=true;
-         for(var v:m.instructions)if(v instanceof MethodInsnNode c && (c.name.contains("recipewire")||c.owner.equals("dev/recipewire/StartupPlan")) && !m.name.contains("recipewire")){hooks++;System.out.println("HOOK "+m.name+" > "+c.name);}
+         if((m.name.contains("recipewire")||m.name.contains("optimizer")))found=true;
+         for(var v:m.instructions)if(v instanceof MethodInsnNode c && ((c.name.contains("recipewire")||c.name.contains("optimizer"))||c.owner.equals("dev/jeioptimizer/StartupPlan")) && !(m.name.contains("recipewire")||m.name.contains("optimizer"))){hooks++;System.out.println("HOOK "+m.name+" > "+c.name);}
          for(var v:m.instructions)if(v instanceof InvokeDynamicInsnNode call)for(Object arg:call.bsmArgs)if(arg instanceof Handle h && h.getName().equals("consumeRecipes")){
             if(!h.getOwner().equals(n.name))throw new AssertionError(h);
             direct=true;

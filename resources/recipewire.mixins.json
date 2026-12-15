@@ -1,1 +1,0 @@
-{"required":false,"minVersion":"0.8","package":"dev.recipewire.mixin","compatibilityLevel":"JAVA_17","client":["JerMixin","SearchMixin","RegistrationMixin","JoinMixin","AnvilMixin","GrindMixin","TipMixin","OreMixin","CreateMixin","SpoutMixin","ArcaneMixin"],"injectors":{"defaultRequire":0}}

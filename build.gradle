@@ -1,0 +1,67 @@
+plugins { id "java" }
+def libs = file(providers.gradleProperty('forgeLibraries').getOrElse('local/libraries'))
+def localJar = { prop, pattern ->
+    providers.gradleProperty(prop).isPresent() ? files(providers.gradleProperty(prop).get()) : fileTree('local') { include pattern }
+}
+def forge = files(fileTree(libs) { include 'net/minecraftforge/forge/**/*-server.jar' },
+                  fileTree(libs) { include '**/*.jar'; exclude '**/*unpacked*','**/*slim*','**/server/1.20.1/**' })
+def jei = localJar('jeiJar','jei-1.20.1-forge-15.75.0.244.jar')
+def iron = localJar('ironJar','irons_spellbooks-1.20.1-3.16.4.jar')
+subprojects {
+    apply plugin: 'java'
+    version = '0.15.0-alpha.1'
+    group = 'dev.justenoughcaching'
+    def cp = forge
+    if (name != 'recipewire') cp = jei + cp
+    if (name == 'jeioptimizer') cp = iron + cp
+    dependencies { compileOnly cp; testImplementation cp }
+    tasks.withType(JavaCompile).configureEach {
+        sourceCompatibility = '17'; targetCompatibility = '17'
+        options.encoding = 'UTF-8'
+        options.compilerArgs.add('-proc:none')
+        options.incremental = false
+    }
+    tasks.withType(AbstractArchiveTask).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+    jar {
+        archiveBaseName = [recipewire:'RecipeWire',jeicache:'JEICache',jeioptimizer:'JEIOptimizer'][project.name] + '-1.20.1'
+        if(project.name != 'recipewire') manifest.attributes('MixinConfigs':project.name+'.mixins.json')
+        from(rootProject.file('LICENSE'))
+    }
+    def verify = { label, entry, arg ->
+        tasks.register(label, JavaExec) {
+            dependsOn testClasses
+            classpath = sourceSets.test.runtimeClasspath
+            mainClass = 'dev.' + project.name + '.' + entry
+            if (arg) args arg
+            enableAssertions = true
+            workingDir = layout.buildDirectory.dir('sandbox').get().asFile
+            doFirst { new File(workingDir,'build/test').mkdirs() }
+        }
+    }
+    check.dependsOn verify('smoke','Check',null)
+    if(name=='jeicache'){
+        def write = verify('writeSnapshot','Restart','write')
+        def read = verify('readSnapshot','Restart','read')
+        read.configure { dependsOn write }
+        check.dependsOn read
+    }
+}
+version = '0.15.0-alpha.1'
+dependencies {
+    compileOnly forge
+    subprojects.each { implementation project(it.path) }
+}
+compileJava { sourceCompatibility = '17'; targetCompatibility = '17'; options.compilerArgs.add('-proc:none') }
+jar {
+    archiveBaseName = 'JustEnoughCaching-1.20.1'
+    from('LICENSE')
+    subprojects.each { from it.sourceSets.main.output }
+    manifest.attributes('MixinConfigs':'jeicache.mixins.json,jeioptimizer.mixins.json')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+check.dependsOn subprojects.collect { it.tasks.check }

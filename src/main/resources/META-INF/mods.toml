@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="MIT"
+[[mods]]
+modId="recipewire"
+version="0.15.0-alpha.1"
+displayName="Just Enough Caching"
+displayTest="IGNORE_ALL_VERSION"
+description="Recipe packet caching, JEI snapshots and recipe registration optimizations."
+[[dependencies.recipewire]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.recipewire]]
+modId="jei"
+mandatory=true
+versionRange="[15.75.0.244]"
+ordering="AFTER"
+side="CLIENT"

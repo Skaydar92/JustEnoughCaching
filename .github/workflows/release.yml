@@ -1,0 +1,19 @@
+name: Publish modular alpha
+on:
+  push:
+    branches: [main]
+    paths: ['releases/0.15.0-alpha.1/SHA256SUMS']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash releases/0.15.0-alpha.1/publish.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
