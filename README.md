@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[ThinkPad 0.22 join phases and GTCEu timings](benchmarks/thinkpad-0.22.0-alpha.1.md)
+
 [0.22.0-alpha.1 join and GTCEu profiling](releases/0.22.0-alpha.1/NOTES.md)
 
 [ThinkPad 0.21 join timings and GTCEu breakdown](benchmarks/thinkpad-0.21.0-alpha.1.md)
