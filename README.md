@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[Read the ATM9 Expert ThinkPad benchmark report for 0.16.0-alpha.1](benchmarks/thinkpad-0.16.0-alpha.1.md)
+
 One Forge mod for Minecraft 1.20.1. RecipeWire caches the server recipe packet and handles client replay. JEICache reuses eligible JEI data across joins and restarts. JEIOptimizer targets recipe registration in Create, Just Enough Resources, ElementalCraft and Iron’s Spells.
 
 ## Install

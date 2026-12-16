@@ -2,6 +2,22 @@ package dev.jeioptimizer;
 import java.util.*;
 public class Check { public static void main(String[] args) throws Exception {
 IndexTest.run();
+        var remote=new io.netty.channel.embedded.EmbeddedChannel(){
+            @Override protected java.net.SocketAddress remoteAddress0(){
+                return new java.net.InetSocketAddress("127.0.0.1",25565);
+            }
+        };
+        var local=new io.netty.channel.embedded.EmbeddedChannel();
+        assert !JerOverlap.eligible(local) && !JerOverlap.eligible(null);
+        assert JerOverlap.eligible(remote);
+        for(String flag:List.of("disabled","noWarm","noEarlyJer","noJerOverlap")){
+            System.setProperty("jeioptimizer."+flag,"true");
+            assert !JerOverlap.eligible(remote);
+            System.clearProperty("jeioptimizer."+flag);
+        }
+        remote.finishAndReleaseAll();local.finishAndReleaseAll();
+        assert !JerOverlap.eligible(remote);
+        System.out.println("PASS: early JER restricted to live remote connections with optimization enabled");
         int[] calls={0};
         JerOverlap.intercept(()->calls[0]++);
         JerOverlap.launch(()->JerOverlap.intercept(()->calls[0]++));

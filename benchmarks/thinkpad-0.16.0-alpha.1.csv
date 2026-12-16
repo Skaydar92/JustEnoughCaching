@@ -1,0 +1,10 @@
+session,join_number,mode,cache,join_ms,jei_start_seconds,inventory_ms
+A,1,baseline,disabled,80966.085294,49.22,303.895185
+A,2,baseline,disabled,69329.322809,36.68,
+A,3,baseline,disabled,63330.872276,36.04,
+B,1,enabled,cold,83324.870365,55.37,377.425305
+B,2,enabled,ram,35022.490876,21.53,
+B,3,enabled,ram,33459.285844,20.54,176.477824
+B,4,enabled,ram,33421.500446,20.25,261.267861
+B,5,enabled,ram,33725.250889,20.19,180.13917
+C,1,enabled,disk,49432.399614,30.54,376.889473

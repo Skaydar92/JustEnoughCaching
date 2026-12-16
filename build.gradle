@@ -9,7 +9,7 @@ def jei = localJar('jeiJar','jei-1.20.1-forge-15.75.0.244.jar')
 def iron = localJar('ironJar','irons_spellbooks-1.20.1-3.16.4.jar')
 subprojects {
     apply plugin: 'java'
-    version = '0.16.0-alpha.1'
+    version = '0.17.0-alpha.1'
     group = 'dev.justenoughcaching'
     def cp = forge
     if (name != 'recipewire') cp = jei + cp
@@ -49,7 +49,7 @@ subprojects {
         check.dependsOn read
     }
 }
-version = '0.16.0-alpha.1'
+version = '0.17.0-alpha.1'
 dependencies {
     compileOnly forge, jei
     subprojects.each { implementation project(it.path) }

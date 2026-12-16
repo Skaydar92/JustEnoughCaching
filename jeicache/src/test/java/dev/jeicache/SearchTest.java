@@ -7,6 +7,17 @@ class SearchTest {
         var f=o.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(o);
     }
     static void run() throws Exception{
+        var sha=java.security.MessageDigest.getInstance("SHA-256");
+        var hasher=new SearchDisk.GroupHasher(sha);
+        for(var terms:List.of(List.of("a","a","","漢字","ä"),List.of("x".repeat(4096)),
+                               List.of("b"),List.of(String.valueOf((char)0xd800)))){
+            var buf=new java.io.ByteArrayOutputStream();
+            var out=new java.io.DataOutputStream(buf);
+            out.writeInt(terms.size());
+            for(String term:terms){out.writeInt(term.length());out.writeChars(term);}
+            assert Arrays.equals(sha.digest(buf.toByteArray()),hasher.hash(terms));
+        }
+        System.out.println("PASS: reusable search buffer matches reference UTF-16 including duplicates and resizing");
         var a=new LuceneSearchStorage<String>();
         var b=new LuceneSearchStorage<String>();
         for(int i=0;i<20000;i++){a.put("key"+i,"old"+i);b.put("key"+i,"new"+i);}

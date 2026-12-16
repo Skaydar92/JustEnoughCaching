@@ -11,7 +11,7 @@ public final class Settings {
         var path=Path.of("config","jeioptimizer.properties");
         try{
             Files.createDirectories(path.getParent());
-            if(Files.notExists(path))Files.writeString(path,"# Restart after editing. true or false.\ndisabled=false\nnoCreate=false\nnoFluidPlan=false\nverifyFluids=false\nnoArcane=false\nnoOre=false\nnoEarlyJer=false\nnoJerOverlap=false\n",StandardOpenOption.CREATE_NEW);
+            if(Files.notExists(path))Files.writeString(path,"# Restart after editing. true or false.\ndisabled=false\nnoCreate=false\nnoFluidPlan=false\nverifyFluids=false\nnoArcane=false\nnoOre=false\nnoLoginJer=false\nnoEarlyJer=false\nnoJerOverlap=false\n",StandardOpenOption.CREATE_NEW);
             try(var in=Files.newInputStream(path)){options.load(in);}
         }catch(IOException|IllegalArgumentException ex){
             org.slf4j.LoggerFactory.getLogger("jeioptimizer").warn("Cannot read {}",path,ex);

@@ -15,6 +15,34 @@ final class SearchDisk {
     // Sort SHA-256 digests so saved and current groups can be merged in linear time.
     record Group(int id,byte[] hash,List<String> keys){}
     record Layout(String signature,Group[] sorted,int count){}
+    // Encode exactly the previous DataOutputStream format, avoiding per-character
+    // synchronized stream writes and a fresh byte array for each value ID.
+    static final class GroupHasher {
+        private byte[] bytes=new byte[512];
+        private final MessageDigest sha;
+        GroupHasher(MessageDigest sha){this.sha=sha;}
+        byte[] hash(List<String> terms){
+            int length=4;
+            for(String term:terms)length=Math.addExact(length,Math.addExact(4,Math.multiplyExact(term.length(),2)));
+            if(length>bytes.length)bytes=new byte[length];
+            put(0,terms.size());
+            int at=4;
+            for(String term:terms){
+                put(at,term.length());at+=4;
+                for(int i=0;i<term.length();i++){
+                    char ch=term.charAt(i);
+                    bytes[at++]=(byte)(ch>>>8);
+                    bytes[at++]=(byte)ch;
+                }
+            }
+            sha.update(bytes,0,at);
+            return sha.digest();
+        }
+        private void put(int at,int value){
+            bytes[at]=(byte)(value>>>24);bytes[at+1]=(byte)(value>>>16);
+            bytes[at+2]=(byte)(value>>>8);bytes[at+3]=(byte)value;
+        }
+    }
     static Layout layout(List<?> entries)throws Exception{
         if(entries.isEmpty() || entries.size()>400000)return null;
         var type=entries.get(0).getClass();
@@ -30,16 +58,12 @@ final class SearchDisk {
         }
         var sorted=new Group[groups.size()];
         var digest=MessageDigest.getInstance("SHA-256");
-        var stream=new ByteArrayOutputStream();
-        var out=new DataOutputStream(stream);
+        var hasher=new GroupHasher(digest);
         for(int i=0;i<groups.size();i++){
             var terms=groups.get(i);
             if(terms.isEmpty())return null;
             if(terms.size()>1)terms.sort(null);
-            stream.reset();
-            out.writeInt(terms.size());
-            for(String term:terms){out.writeInt(term.length());out.writeChars(term);}
-            sorted[i]=new Group(i,digest.digest(stream.toByteArray()),terms);
+            sorted[i]=new Group(i,hasher.hash(terms),terms);
         }
         Arrays.sort(sorted,(a,b)->Arrays.compareUnsigned(a.hash,b.hash));
         for(var g:sorted)digest.update(g.hash);

@@ -12,22 +12,31 @@ public final class JerOverlap {
     private static Thread starting;
     private static boolean guarded;
     private static volatile Runnable pending;
-    public static void onRecipes(io.netty.channel.Channel ch){
-        if(attempted || ch==null || !ch.isActive() ||
-           !(ch.remoteAddress() instanceof java.net.InetSocketAddress) ||
-           dev.jeioptimizer.Settings.flag("recipewire.disabled") || dev.jeioptimizer.Settings.flag("recipewire.noWarm") ||
-           dev.jeioptimizer.Settings.flag("recipewire.noEarlyJer"))return;
-        LOG.info("JER preload opportunity at recipe update");
+    // LoggingIn runs after the client level is installed. JER needs that level.
+    // Keep its managed wait on the client thread and drain it before the first read.
+    public static void onLogin(io.netty.channel.Channel ch){opportunity(ch,"multiplayer login");}
+    public static void onRecipes(io.netty.channel.Channel ch){opportunity(ch,"recipe update");}
+    static boolean eligible(io.netty.channel.Channel ch){
+        return ch!=null && ch.isActive() && ch.remoteAddress() instanceof java.net.InetSocketAddress
+            && !Settings.flag("recipewire.disabled") && !Settings.flag("recipewire.noWarm")
+            && !Settings.flag("recipewire.noEarlyJer") && !Settings.flag("recipewire.noJerOverlap");
+    }
+    private static void opportunity(io.netty.channel.Channel ch,String phase){
+        if(attempted || !eligible(ch))return;
+        LOG.info("JER preload opportunity at {}",phase);
         start();
     }
     static void start(){
         if(attempted || dev.jeioptimizer.Settings.flag("recipewire.noJerOverlap"))return;
-        attempted=true;
+
         try{
             var info=net.minecraftforge.fml.ModList.get().getModContainerById("jeresources");
             if(info.isEmpty() || !info.get().getModInfo().getVersion().toString().equals("1.4.0.247"))return;
             var method=Class.forName("jeresources.util.LootTableHelper").getMethod("getLootDataManager");
+            attempted=true;
+            long time=System.nanoTime();
             launch(()->method.invoke(null));
+            LOG.info("JER preload setup {} ms",(System.nanoTime()-time)/1000000);
         }catch(Exception | LinkageError e){LOG.warn("JER preloading unavailable",e);}
     }
     interface Launch {void run() throws Exception;}
