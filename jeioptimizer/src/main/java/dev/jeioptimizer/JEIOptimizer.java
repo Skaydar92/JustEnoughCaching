@@ -5,7 +5,7 @@ public final class JEIOptimizer {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(JEIOptimizer::login);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(JEIOptimizer::logout);
         
-        org.slf4j.LoggerFactory.getLogger("jeioptimizer").info("JEIOptimizer 0.24.0-alpha.1 loaded");
+        org.slf4j.LoggerFactory.getLogger("jeioptimizer").info("JEIOptimizer 0.25.0-alpha.1 loaded");
     }
     private static void login(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event){
         if(!Settings.flag("recipewire.noLoginJer") && event.getConnection()!=null)

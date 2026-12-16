@@ -22,6 +22,7 @@ public final class Benchmark {
         final long start=System.nanoTime(),heap=used(),gc=gcTime();
         long packetStart,packetEnd,jeiStart,jeiEnd;
         int packets,jeiCalls;
+        long recipeEvent,dropCalls,dropHits;
         long login,world,play,opening,pre,inventory,after,gcAfter;
         final Map<String,Long> starts=new HashMap<>(),times=new HashMap<>(),plugins=new TreeMap<>();
     }
@@ -71,6 +72,12 @@ public final class Benchmark {
         if(key.equals("jei"))run.jeiEnd=now;
         run.times.merge(key,now-start,Long::sum);
     }
+    static void recipeEvent(){
+        if(active() && run.starts.containsKey("packet") && run.recipeEvent==0)run.recipeEvent=System.nanoTime();
+    }
+    static void patternCounts(int calls,int hits){
+        if(active()){run.dropCalls+=calls;run.dropHits+=hits;}
+    }
     public static void plugin(String name,long elapsed){
         if(active())run.plugins.merge(name,elapsed,Long::sum);
     }
@@ -83,7 +90,7 @@ public final class Benchmark {
         data.put("join_number",sequence);data.put("java",System.getProperty("java.version"));
         data.put("max_heap_bytes",Runtime.getRuntime().maxMemory());
         data.put("cache",MODE.equals("baseline")?"disabled":WarmCache.benchmarkState);
-        data.put("jec_version","0.24.0-alpha.1");
+        data.put("jec_version","0.25.0-alpha.1");
         data.put("world_render_ms",r.world==0?null:ms(r.world-r.start));
         data.put("render_to_screen_clear_ms",r.world==0?null:ms(r.play-r.world));
         data.put("join_ms",ms(r.play-r.start));data.put("connect_to_login_ms",ms(r.login-r.start));
@@ -94,13 +101,18 @@ public final class Benchmark {
         // Only split a complete, unambiguous packet interval. JEI may run separately.
         boolean packet=r.packets==1 && r.login<=r.packetStart && r.packetStart<=r.packetEnd && r.packetEnd<=r.play;
         boolean nested=packet && r.jeiCalls==1 && r.packetStart<=r.jeiStart && r.jeiStart<=r.jeiEnd && r.jeiEnd<=r.packetEnd;
+        boolean event=nested && r.packetStart<=r.recipeEvent && r.recipeEvent<=r.jeiStart;
+        data.put("packet_to_event_ms",event?(r.recipeEvent-r.packetStart)/1e6:null);
+        data.put("event_to_jei_ms",event?(r.jeiStart-r.recipeEvent)/1e6:null);
+        data.put("gt_drop_calls",r.dropCalls==0?null:r.dropCalls);
+        data.put("gt_drop_hits",r.dropCalls==0?null:r.dropHits);
         data.put("packet_calls",r.packets);
         data.put("jei_calls",r.jeiCalls);
         data.put("login_to_packet_ms",packet?(r.packetStart-r.login)/1e6:null);
         data.put("packet_to_frame_ms",packet?(r.play-r.packetEnd)/1e6:null);
         data.put("packet_before_jei_ms",nested?(r.jeiStart-r.packetStart)/1e6:null);
         data.put("packet_after_jei_ms",nested?(r.packetEnd-r.jeiEnd)/1e6:null);
-        for(String key:List.of("packet","jei","search","gt_multiblock","gt_machine","gt_processing","gt_veins","gt_bedrock_fluid","gt_bedrock_ore"))data.put(key+"_ms",ms(r.times.getOrDefault(key,0L)));
+        for(String key:List.of("packet","jei","search","gt_multiblock","gt_shapes","gt_drops","gt_machine","gt_processing","gt_veins","gt_bedrock_fluid","gt_bedrock_ore"))data.put(key+"_ms",ms(r.times.getOrDefault(key,0L)));
         data.put("heap_before_bytes",r.heap);data.put("heap_after_bytes",r.after);
         data.put("gc_ms",r.gcAfter-r.gc);data.put("anvil_hits",WarmCache.benchmarkAnvil);
         data.put("tooltip_hits",WarmCache.benchmarkTips);

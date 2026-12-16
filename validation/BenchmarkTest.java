@@ -12,6 +12,8 @@ public class BenchmarkTest {
         assert Benchmark.waiting();
         Benchmark.begin("packet");
         if(args[0].equals("baseline"))Benchmark.end("packet");
+        Benchmark.recipeEvent();
+        if(!multiple)Benchmark.patternCounts(41,32);
         Benchmark.begin("gt_machine");Benchmark.end("gt_machine");
         Benchmark.begin("jei");Benchmark.plugin("test",1000000);Benchmark.end("jei");
         if(args[0].equals("enabled")){Benchmark.end("packet");Benchmark.world();Benchmark.world();}
@@ -34,6 +36,12 @@ public class BenchmarkTest {
                     double sum=obj.get("world_render_ms").getAsDouble()+obj.get("render_to_screen_clear_ms").getAsDouble();
                     assert Math.abs(sum-obj.get("join_ms").getAsDouble())<0.001;
                 }
+                if(!multiple && args[0].equals("enabled")){
+                    double pre=obj.get("packet_to_event_ms").getAsDouble()+obj.get("event_to_jei_ms").getAsDouble();
+                    assert Math.abs(pre-obj.get("packet_before_jei_ms").getAsDouble())<0.001;
+                }else assert obj.get("packet_to_event_ms").isJsonNull() && obj.get("event_to_jei_ms").isJsonNull();
+                if(multiple)assert obj.get("gt_drop_hits").isJsonNull();
+                else assert obj.get("gt_drop_hits").getAsInt()==32 && obj.get("gt_drop_calls").getAsInt()==41;
                 assert obj.get("gt_machine_ms").getAsDouble()>0;
                 assert obj.get("gt_veins_ms").isJsonNull();
                 if(multiple){

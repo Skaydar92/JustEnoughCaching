@@ -8,6 +8,7 @@ public final class BenchmarkGate implements IMixinConfigPlugin {
     public String getRefMapperConfig(){return null;}
     public boolean shouldApplyMixin(String target,String mixin){
         String mode=System.getProperty("jec.benchmark","off");
+        if(mixin.endsWith(".PatternDropsMixin"))return true;
         if(mixin.startsWith("dev.jeioptimizer.mixin.Wcwt"))return !mode.equals("baseline") && wcwtAvailable();
         return mixin.startsWith("dev.justenoughcaching.mixin.") ?
             mode.equals("baseline") || mode.equals("enabled") : !mode.equals("baseline");

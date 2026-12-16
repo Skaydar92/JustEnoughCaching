@@ -14,6 +14,7 @@ final class ClientTiming {
         var bus=MinecraftForge.EVENT_BUS;
         bus.addListener(ClientTiming::opening);
         bus.addListener(ClientTiming::login);
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST,ClientTiming::recipes);
         bus.addListener(ClientTiming::world);
         bus.addListener(ClientTiming::frame);
         bus.addListener(ClientTiming::beforeRender);
@@ -37,6 +38,7 @@ final class ClientTiming {
             }
         }catch(ReflectiveOperationException e){Benchmark.error(e);}
     }
+    private static void recipes(RecipesUpdatedEvent event){Benchmark.recipeEvent();}
     private static void login(ClientPlayerNetworkEvent.LoggingIn event){
         Benchmark.login();
         try {

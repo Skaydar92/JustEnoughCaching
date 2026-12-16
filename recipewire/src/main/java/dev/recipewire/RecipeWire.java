@@ -39,7 +39,7 @@ public final class RecipeWire {
         bus.addListener(this::login);
         NetworkRegistry.newEventChannel(ID, () -> "1", v -> true, v -> true)
             .addListener(this::offer);
-        LOG.info("Recipe Wire Cache 0.24.0-alpha.1 loaded");
+        LOG.info("Recipe Wire Cache 0.25.0-alpha.1 loaded");
 
     }
 
