@@ -1,0 +1,5 @@
+version,cache,join_ms,inventory_ms,jei_start_seconds,recipe_registration_seconds,jer_remaining_wait_ms,search_restore_ms
+0.16.0-alpha.1,cold,83324.870365,377.425305,55.37,35.87,3358,
+0.17.0-alpha.1,cold,73261.814921,387.656551,51.36,35.61,0,
+0.16.0-alpha.1,disk,49432.399614,376.889473,30.54,19.05,2870,590
+0.17.0-alpha.1,disk,,,28.26,19.46,0,377
