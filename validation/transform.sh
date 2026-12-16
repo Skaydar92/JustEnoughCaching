@@ -9,6 +9,6 @@ ORE=$(realpath "$6")
 JER=$(realpath "$7")
 IRON=$(realpath "$8")
 cd "$(dirname "$0")"
-CP=$IRON:$JER:$CREATE:$ORE:.:$LAUNCH:$(realpath ../build/libs/JustEnoughCaching-1.20.1-0.18.0-alpha.1.jar):$JEI:$MEZZ:$(find "$LIB" -name '*.jar' |grep -vE 'unpacked|slim|/server/1.20.1/|modlauncher|fmlloader|securejarhandler'|paste -sd:)
+CP=$IRON:$JER:$CREATE:$ORE:.:$LAUNCH:$(realpath ../build/libs/JustEnoughCaching-1.20.1-0.19.0-alpha.1.jar):$JEI:$MEZZ:$(find "$LIB" -name '*.jar' |grep -vE 'unpacked|slim|/server/1.20.1/|modlauncher|fmlloader|securejarhandler'|paste -sd:)
 java -m jdk.compiler/com.sun.tools.javac.Main -proc:none -cp "$CP" TransformSix.java
 for mode in enabled baseline off; do java -Djec.benchmark="$mode" -cp "$CP" TransformSix; done

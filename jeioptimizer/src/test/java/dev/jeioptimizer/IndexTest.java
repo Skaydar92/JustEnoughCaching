@@ -1,7 +1,23 @@
 package dev.jeioptimizer;
 import java.util.*;
 final class IndexTest {
+    private static void testSpoutIndices(){
+        int[] produced={0};
+        String key="ab".repeat(32);
+        var learn=new SpoutIndices(null,()->produced[0]);
+        var scan=learn.filter(key,List.of("A","X","A","B"));
+        while(scan.hasNext())if(!scan.next().equals("X"))produced[0]++;
+        var replay=new SpoutIndices(learn.save(),()->0);
+        var kept=new ArrayList<String>();
+        replay.filter(key,List.of("A","X","A","B")).forEachRemaining(kept::add);
+        assert kept.equals(List.of("A","A","B")) && replay.skipped==1;
+        assert replay.filter("other",List.of("x")).hasNext();
+        assert new SpoutIndices("bad",()->0).filter(key,List.of("x")).hasNext();
+        assert replay.filter(key,List.of("x")).hasNext();
+        System.out.println("PASS: spout positions preserve duplicates, first and last, fallback on changed or corrupt input");
+    }
     static void run(){
+        testSpoutIndices();
         Random rng=new Random(42);
         var keys=new ArrayList<Object>();
         for(int i=0;i<100;i++)keys.add(new Object());

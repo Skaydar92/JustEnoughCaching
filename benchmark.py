@@ -16,7 +16,7 @@ def summarize(folder):
         category = "first" if row["join_number"] == 1 else "repeat"
         setup = (row.get("jec_version","unknown"), row["machine"], row["network"], row["java"],
                  row["max_heap_bytes"], category)
-        for metric in ("join_ms", "world_render_ms", "render_to_screen_clear_ms", "inventory_ms", "connect_to_login_ms",
+        for metric in ("join_ms", "world_render_ms", "render_to_screen_clear_ms", "inventory_ms", "inventory_before_render_ms", "inventory_render_ms", "connect_to_login_ms",
                        "login_to_frame_ms", "packet_ms", "jei_ms", "search_ms", "gc_ms"):
             if row.get(metric) is not None:
                 key = (setup, metric, row["mode"], row["cache"])

@@ -16,6 +16,7 @@ final class ClientTiming {
         bus.addListener(ClientTiming::login);
         bus.addListener(ClientTiming::world);
         bus.addListener(ClientTiming::frame);
+        bus.addListener(ClientTiming::beforeRender);
         bus.addListener(ClientTiming::render);
         bus.addListener(ClientTiming::logout);
     }
@@ -54,6 +55,11 @@ final class ClientTiming {
         try {
             if(current.get(minecraft)==null && player.get(minecraft)!=null)Benchmark.play();
         }catch(ReflectiveOperationException e){Benchmark.error(e);}
+    }
+    private static void beforeRender(ScreenEvent.Render.Pre event){
+        if(inventory==null || screen==null)return;
+        try{if(screen.invoke(event)==inventory)Benchmark.beforeRender();}
+        catch(ReflectiveOperationException e){Benchmark.error(e);}
     }
     private static void render(ScreenEvent.Render.Post event){
         if(inventory==null || screen==null)return;

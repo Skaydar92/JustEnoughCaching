@@ -35,5 +35,5 @@ echo two > mods/example.jar
 run_case mod-change
 echo one > mods/example.jar
 java -Drecipewire.memoryOnly=true -ea -cp "$CP" dev.jeicache.ProcessTest memory-only
-echo corrupted >recipewire-cache/jei-v8.bin
+echo corrupted >recipewire-cache/jei-v9.bin
 run_case damaged

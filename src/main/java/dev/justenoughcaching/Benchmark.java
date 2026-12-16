@@ -20,7 +20,7 @@ public final class Benchmark {
         final String id=SESSION+"-"+(++sequence);
         final Thread owner=Thread.currentThread();
         final long start=System.nanoTime(),heap=used(),gc=gcTime();
-        long login,world,play,opening,inventory,after,gcAfter;
+        long login,world,play,opening,pre,inventory,after,gcAfter;
         final Map<String,Long> starts=new HashMap<>(),times=new HashMap<>(),plugins=new TreeMap<>();
     }
     static void error(Exception e){LoggerFactory.getLogger("jec").warn("Benchmark unavailable",e);}
@@ -44,7 +44,8 @@ public final class Benchmark {
         run.play=System.nanoTime();run.after=used();run.gcAfter=gcTime();
         export();
     }
-    static void open(){if(run!=null && run.play!=0 && run.inventory==0)run.opening=System.nanoTime();}
+    static void open(){if(run!=null && run.play!=0 && run.inventory==0){run.opening=System.nanoTime();run.pre=0;}}
+    static void beforeRender(){if(run!=null && run.opening!=0 && run.inventory==0)run.pre=System.nanoTime();}
     static void rendered(){
         if(run==null || run.opening==0 || run.inventory!=0)return;
         run.inventory=System.nanoTime()-run.opening;
@@ -70,11 +71,14 @@ public final class Benchmark {
         data.put("join_number",sequence);data.put("java",System.getProperty("java.version"));
         data.put("max_heap_bytes",Runtime.getRuntime().maxMemory());
         data.put("cache",MODE.equals("baseline")?"disabled":WarmCache.benchmarkState);
-        data.put("jec_version","0.18.0-alpha.1");
+        data.put("jec_version","0.19.0-alpha.1");
         data.put("world_render_ms",r.world==0?null:ms(r.world-r.start));
         data.put("render_to_screen_clear_ms",r.world==0?null:ms(r.play-r.world));
         data.put("join_ms",ms(r.play-r.start));data.put("connect_to_login_ms",ms(r.login-r.start));
         data.put("login_to_frame_ms",ms(r.play-r.login));data.put("inventory_ms",ms(r.inventory));
+        boolean split=r.inventory!=0 && r.pre!=0;
+        data.put("inventory_before_render_ms",split?ms(r.pre-r.opening):null);
+        data.put("inventory_render_ms",split?ms(r.inventory-(r.pre-r.opening)):null);
         for(String key:List.of("packet","jei","search"))data.put(key+"_ms",ms(r.times.getOrDefault(key,0L)));
         data.put("heap_before_bytes",r.heap);data.put("heap_after_bytes",r.after);
         data.put("gc_ms",r.gcAfter-r.gc);data.put("anvil_hits",WarmCache.benchmarkAnvil);

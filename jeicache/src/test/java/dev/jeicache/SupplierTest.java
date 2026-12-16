@@ -14,6 +14,15 @@ final class SupplierTest {
         assert SupplierCache.eligible("create:automatic_shaped");
         assert SupplierCache.eligible("create:automatic_shapeless");
         assert !SupplierCache.eligible("create:draining");
+        var left=new TestValue("left");var right=new TestValue("right");var result=new TestValue("result");
+        var anvil=AnvilSuppliers.build(left,right,result);
+        assert anvil.getIngredients(RecipeIngredientRole.INPUT).equals(List.of(left,right));
+        assert anvil.getIngredients(RecipeIngredientRole.OUTPUT).equals(List.of(result));
+        assert anvil.getFocusLinks().size()==1;
+        var slots=anvil.getFocusLinks().get(0).slots();
+        assert slots.size()==3 && slots.get(1).ingredients().equals(List.of(right));
+        assert slots.get(2).role()==RecipeIngredientRole.OUTPUT;
+        System.out.println("PASS: direct anvil supplier roles, order and three linked slots");
         var cache=new SupplierCache();
         cache.open(null);
         int[][] row=new int[RecipeIngredientRole.values().length][];

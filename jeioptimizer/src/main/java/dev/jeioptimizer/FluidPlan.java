@@ -23,6 +23,8 @@ public final class FluidPlan {
     private Groups<Object,FluidStack> groups;
     private FluidStack single;
     private boolean inPlace;
+    SpoutIndices indices;
+    public String handlerType;
     public net.minecraft.world.item.ItemStack original;
     private long pruned;
     private int tanks;
@@ -85,7 +87,9 @@ public final class FluidPlan {
         var held=single;single=null;
         boolean skip=inPlace;inPlace=false;
         if(skip){pruned+=fluids.size();return Collections.emptyIterator();}
-        if(held==null || held.getClass()!=FluidStack.class || held.isEmpty() || fluids.size()<32)return fluids.iterator();
+        if(held==null || held.isEmpty())
+            return indices==null?fluids.iterator():indices.select(original,handlerType,fluids);
+        if(held.getClass()!=FluidStack.class || fluids.size()<32)return fluids.iterator();
         if(source!=fluids || size!=fluids.size()){
             groups=new Groups<>(fluids,FluidStack::getFluid);
             source=fluids;size=fluids.size();

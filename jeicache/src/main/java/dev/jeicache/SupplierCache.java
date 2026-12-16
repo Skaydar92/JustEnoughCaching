@@ -32,13 +32,16 @@ public final class SupplierCache {
     private int hits,attempts,gtHits,gtSeen,gtRetained,shapelessHits;
     private final Map<Key,java.lang.ref.WeakReference<Object>> gtOriginal=new HashMap<>();
     private boolean gtEnabled;
+    private final AnvilSuppliers anvil=new AnvilSuppliers();
     private boolean warned;
     void open(RecipeManager manager){
+        anvil.reset();
         recipes=dev.jeicache.Settings.flag("recipewire.noSuppliers")?null:manager;
         current=new ITypedIngredient<?>[stacks.size()];hits=attempts=shapelessHits=gtSeen=gtHits=gtRetained=0;
         gtEnabled=!dev.jeicache.Settings.flag("recipewire.noGT");
     }
     void close(){
+        anvil.report();
         recipes=null;current=null;
         LOG.info("Create automatic shapeless suppliers reused {}",shapelessHits);
         LOG.info("GTCEu seen {}, same instances {}, reused {}",gtSeen,gtRetained,gtHits);
@@ -53,6 +56,10 @@ public final class SupplierCache {
     public <T> RecipeIngredientSupplier resolve(T recipe,IRecipeCategory<T> category,IIngredientManager manager,Set<RecipeIngredientRole> roles){
         Key key=null;
         try{
+            if(recipes!=null && recipe instanceof mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe){
+                var direct=anvil.resolve(recipe,category,manager,roles);
+                if(direct!=null)return direct;
+            }
             if(recipes!=null && recipe instanceof Recipe<?> r){
                 var type=category.getRecipeType().getUid();
                 String uid=type.toString();

@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.slf4j.LoggerFactory;
 
 final class DiskCache {
-    static final Path FILE=Path.of("recipewire-cache","jei-v8.bin");
-    static final int MAGIC=0x52574a08, MAX=192<<20;
+    static final Path FILE=Path.of("recipewire-cache","jei-v9.bin");
+    static final int MAGIC=0x52574a09, MAX=192<<20;
     private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("jeicache");
     private static final ExecutorService IO=Executors.newSingleThreadExecutor(r->{
         var t=new Thread(r,"RecipeWire disk");t.setDaemon(true);return t;
@@ -75,7 +75,7 @@ final class DiskCache {
     }
     static Map<String,String> inputs(SessionKey k,String modHash,Path root)throws Exception{
         var fields=new TreeMap<String,String>();
-        fields.put("version",hash("0.18.0-alpha.1"));
+        fields.put("version",hash("0.19.0-alpha.1"));
         fields.put("mods",hash(modHash));
         int split=k.endpoint().lastIndexOf('|');
         fields.put("endpoint",hash(split<0?k.endpoint():k.endpoint().substring(0,split)));
@@ -197,6 +197,7 @@ final class DiskCache {
     static void encode(DataOutputStream d,Image c)throws IOException{
         d.writeUTF(c.key);
         for(String kind:List.of("spout"))d.writeUTF(c.proofs.getOrDefault(kind,""));
+        d.writeUTF(c.proofs.getOrDefault("spoutIndices",""));
         d.writeInt(c.fields.size());
         for(var e:c.fields.entrySet()){d.writeUTF(e.getKey());d.writeUTF(e.getValue());}
         d.writeInt(c.anvils.size());
@@ -258,6 +259,8 @@ final class DiskCache {
                     c.proofs.put(kind,proof);
                 }
             }
+            String indices=d.readUTF();
+            if(!indices.isEmpty() && c.proofs.containsKey("spout"))c.proofs.put("spoutIndices",indices);
             int fields=limit(d.readInt(),50000);
             var manifest=new TreeMap<String,String>();
             for(int i=0;i<fields;i++){

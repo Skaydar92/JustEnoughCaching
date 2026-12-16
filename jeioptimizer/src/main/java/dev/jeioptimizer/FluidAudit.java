@@ -56,12 +56,18 @@ public final class FluidAudit {
         try{
             String signature;
             long started=System.nanoTime();
+            var refs=c.references();
+            boolean verify=Settings.flag("recipewire.verifyFluids");
+            var indices=Settings.flag("recipewire.noSpoutIndices")?null:
+                new SpoutIndices(!verify && refs.containsKey(category)?refs.get(SpoutIndices.KEY):null,fast::size);
             try{
                 FluidPlan.begin();
+                c.fluids.indices=indices;
                 try{enumerate.accept(fast::add,manager);}finally{FluidPlan.end(category);}
                 signature=digest(fast);
+                if(indices!=null)LOG.info("Spout index matched {} containers, skipped {} candidate pairs",indices.hits,indices.skipped);
             }catch(Exception | LinkageError failure){
-                c.blocked.add(category);c.references().remove(category);
+                refs.remove(SpoutIndices.KEY);c.blocked.add(category);c.references().remove(category);
                 LOG.warn("Create {} audit unavailable, using original generator",category,failure);
                 return false;
             }
@@ -69,6 +75,7 @@ public final class FluidAudit {
                 LOG.info("Create {} verified against cached reference, {} recipes in {} ms",category,fast.size(),(System.nanoTime()-started)/1000000);
                 chosen=fast;
             }else{
+                refs.remove(SpoutIndices.KEY);
                 var original=new ArrayList<Recipe<?>>();
                 long check=System.nanoTime();
                 enumerate.accept(original::add,manager);
@@ -76,6 +83,7 @@ public final class FluidAudit {
                 try{
                     String expected=digest(original);
                     if(compare(c,category,expected,signature,original.size(),fast.size())){
+                        if(indices!=null)refs.put(SpoutIndices.KEY,indices.save());
                         LOG.info("Create {} audit PASS, {} recipes, original reference took {} ms",category,original.size(),(System.nanoTime()-check)/1000000);
                     }else{
                         LOG.warn("Create {} audit MISMATCH original {} optimized {}, using original",category,original.size(),fast.size());

@@ -19,7 +19,12 @@ abstract class SpoutMixin {
     private static <T> net.minecraftforge.common.util.LazyOptional<T> recipewire$originalSpout(net.minecraft.world.item.ItemStack stack,net.minecraftforge.common.capabilities.Capability<T> type){
         var cap=stack.getCapability(type);
         var plan=FluidPlan.current();
-        if(plan!=null)plan.original=stack;
+        if(plan!=null){
+            plan.original=stack;
+            plan.handlerType=null;
+            if(cap.isPresent() && cap.orElse(null) instanceof IFluidHandlerItem handler)
+                plan.handlerType=handler.getClass().getName();
+        }
         return cap;
     }
     @Redirect(method="consumeRecipes",at=@At(value="INVOKE",target="Lnet/minecraftforge/fluids/capability/IFluidHandlerItem;getFluidInTank(I)Lnet/minecraftforge/fluids/FluidStack;"))

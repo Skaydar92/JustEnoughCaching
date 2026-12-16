@@ -11,7 +11,7 @@ public class BenchmarkTest {
         Benchmark.begin("packet");Benchmark.end("packet");
         Benchmark.begin("jei");Benchmark.plugin("test",1000000);Benchmark.end("jei");
         if(args[0].equals("enabled")){Benchmark.world();Benchmark.world();}
-        Benchmark.play();Benchmark.open();Benchmark.rendered();
+        Benchmark.play();Benchmark.open();if(args[0].equals("enabled"))Benchmark.beforeRender();Benchmark.rendered();
         Benchmark.logout();
         Path dir=Path.of("jec-benchmarks");
         for(int i=0;i<200;i++){
@@ -23,6 +23,8 @@ public class BenchmarkTest {
                 var obj=JsonParser.parseString(Files.readString(json.get())).getAsJsonObject();
                 if(obj.get("inventory_ms").isJsonNull())continue;
                 assert obj.get("world_render_ms").isJsonNull()==args[0].equals("baseline");
+                assert obj.get("inventory_render_ms").isJsonNull()==args[0].equals("baseline");
+                if(args[0].equals("enabled"))assert Math.abs(obj.get("inventory_before_render_ms").getAsDouble()+obj.get("inventory_render_ms").getAsDouble()-obj.get("inventory_ms").getAsDouble())<0.001;
                 if(args[0].equals("enabled")){
                     double sum=obj.get("world_render_ms").getAsDouble()+obj.get("render_to_screen_clear_ms").getAsDouble();
                     assert Math.abs(sum-obj.get("join_ms").getAsDouble())<0.001;

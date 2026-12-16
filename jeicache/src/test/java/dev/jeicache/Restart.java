@@ -27,7 +27,7 @@ public class Restart {
         var entries=(List<?>)SearchTest.field(storage,"pending");
         if(args[0].equals("write")){
             var c=new WarmCache(key);c.diskKey=hash;c.fields=DiskCache.inputs(key,"mods",root);
-            c.proofs.put("spout","ab".repeat(32));
+            c.proofs.put("spout","ab".repeat(32));c.proofs.put("spoutIndices","cd".repeat(32)+":AQ==;");
             c.remember(tip,Set.of("book","Bücher"));
             c.anvils.put(t,Packed.of(new byte[20000]));c.grind=Packed.of(new byte[]{1,2});
             c.suppliers.stacks.add(new SupplierCache.Stack(false,t));
@@ -41,7 +41,7 @@ public class Restart {
         }
         byte[] data=DiskCache.read(file);
         var c=DiskCache.decode(data,key,hash);
-        assert c.proofs.equals(Map.of("spout","ab".repeat(32)));
+        assert c.proofs.equals(Map.of("spout","ab".repeat(32),"spoutIndices","cd".repeat(32)+":AQ==;"));
         assert !SearchDisk.restore(c,directory,entries.subList(1,entries.size()),values,ids);
         Collections.reverse(entries);
         var modified=new ArrayList<Object>(entries);
