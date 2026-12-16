@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[0.24.0-alpha.1 deferred WCWT previews](releases/0.24.0-alpha.1/NOTES.md)
+
 [0.23.0-alpha.1 optional WCWT preview optimization](releases/0.23.0-alpha.1/NOTES.md)
 
 [ThinkPad 0.22 join phases and GTCEu timings](benchmarks/thinkpad-0.22.0-alpha.1.md)

@@ -3,6 +3,6 @@
   "minVersion":"0.8",
   "package":"dev.jeioptimizer.mixin",
   "compatibilityLevel":"JAVA_17",
-  "client":["WcwtPreviewMixin","WcwtMatchMixin"],
+  "client":["WcwtButtonMixin","WcwtPreviewMixin","WcwtMatchMixin"],
   "injectors":{"defaultRequire":1}
 }

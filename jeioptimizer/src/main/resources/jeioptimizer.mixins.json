@@ -10,7 +10,7 @@
     "CreateMixin",
     "ArcaneMixin",
     "OreMixin",
-    "WcwtPreviewMixin",
+    "WcwtButtonMixin","WcwtPreviewMixin",
     "WcwtMatchMixin",
     "JerMixin"
   ],
