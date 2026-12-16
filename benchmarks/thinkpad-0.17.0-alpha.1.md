@@ -2,11 +2,12 @@
 
 16 December 2026 · [Measurements](thinkpad-0.17.0-alpha.1.csv) · [Earlier baseline and rejoins](thinkpad-0.16.0-alpha.1.md) · [Build notes](../releases/0.17.0-alpha.1/NOTES.md)
 
-The **cold join took 73.26 seconds**, down 10.06 seconds (12.1%) from 0.16. With the disk cache restored after a client restart, JEI startup took **28.26 seconds**, down 2.28 seconds (7.5%). The full restart timer recorded **159.78 seconds**, well above the 45-second target. The logs do not explain the gap after JEI finished.
+The **cold join took 73.26 seconds**, down 10.06 seconds (12.1%) from 0.16. With the disk cache restored after a client restart, JEI startup took **28.26 seconds**, down 2.28 seconds (7.5%). ModernFix measured **46.17 seconds** from menu to in-game on restart, compared with **45.78 seconds** on 0.16. The 45-second target remains unmet. The JEC restart timer stopped much later, so we exclude that reading from performance comparisons.
 
 | Measurement | 0.16 cold | 0.17 cold | 0.16 restart | 0.17 restart |
 |---|---:|---:|---:|---:|
-| Full join | 83.32 s | 73.26 s | 49.43 s | 159.78 s |
+| ModernFix menu to in-game | 84.30 s | 74.04 s | 45.78 s | 46.17 s |
+| JEC join timer | 83.32 s | 73.26 s | 49.43 s | 159.78 s (flagged) |
 | JEI startup | 55.37 s | 51.36 s | 30.54 s | 28.26 s |
 | Recipe registration | 35.87 s | 35.61 s | 19.05 s | 19.46 s |
 | Remaining JER wait | 3,358 ms | 0 ms | 2,870 ms | 0 ms |
@@ -19,11 +20,11 @@ Just Enough Resources started loading loot at multiplayer login in 0.17. Its wor
 
 The first run rebuilt and saved a 24 MiB JEI snapshot. After restart the client restored the recipe packet, validated the JEI snapshot in 239 ms and reused 8,810 of 8,814 anvil inputs. Recipe registration still occupied about 69% of JEI startup on restart.
 
-## Why the restart needs a repeat
+## Reconciling the two restart timers
 
-The export measured 5.99 seconds to login and 153.79 seconds from login until a rendered frame with a player and no active screen. The client log shows about 42 seconds from connecting to JEI startup completion. It ends before the timer stopped. Roughly 118 seconds remain unexplained. An open screen or suspended rendering could delay that endpoint. A genuine stall is also possible. Recorded garbage collection totaled 1.14 seconds.
+The full client log confirms that the 0.17 connection began at 10:15:35.439. JEI finished at 10:16:17.416. ModernFix marked the world in-game at 10:16:21.608, and the first JEC benchmark export appeared at 10:18:15.220, about 114 seconds later.
 
-For a repeat, keep the game in the foreground with menus closed until the first benchmark export. Then open the inventory and save the complete log and matching JSON. The export format omits the mod version. We matched the restart using the JEI time, cache state and exact anvil and tooltip hit counts.
+JEC waits for an end-of-render tick with a player and no active screen. ModernFix uses a separate in-game marker. The log does not establish whether the game was responsive during the gap or why JEC waited. The raw JEC measurement remains in the CSV with an exclusion flag. Compare ModernFix to ModernFix across versions. The 0.38-second difference calculated from unrounded values is too small to establish a trend from one restart per version.
 
 ## Recipe registration after restart
 
