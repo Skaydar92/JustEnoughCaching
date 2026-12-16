@@ -2,6 +2,11 @@ package dev.jeioptimizer;
 import java.util.*;
 public class Check { public static void main(String[] args) throws Exception {
 IndexTest.run();
+        assert !FluidPlan.rejectsFill(1,false,false);
+        assert FluidPlan.rejectsFill(1,false,true);
+        assert FluidPlan.rejectsFill(1,true,false);
+        assert FluidPlan.rejectsFill(2,false,false);
+        System.out.println("PASS: empty single bucket remains eligible, occupied, milk and stacked excluded");
         var remote=new io.netty.channel.embedded.EmbeddedChannel(){
             @Override protected java.net.SocketAddress remoteAddress0(){
                 return new java.net.InetSocketAddress("127.0.0.1",25565);

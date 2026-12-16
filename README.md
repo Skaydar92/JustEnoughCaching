@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[0.18.0-alpha.1 changes and test instructions](releases/0.18.0-alpha.1/NOTES.md)
+
 [Compare ATM9 Expert timings for 0.16 and 0.17](benchmarks/thinkpad-0.17.0-alpha.1.md)
 
 [Read the ATM9 Expert ThinkPad benchmark report for 0.16.0-alpha.1](benchmarks/thinkpad-0.16.0-alpha.1.md)
@@ -35,7 +37,7 @@ For a full baseline, launch both server and client with `-Djec.benchmark=baselin
 
 Use the multiplayer menu to join. After the world appears, open the player inventory once, then disconnect and rejoin. Wait for the second benchmark log entry before quitting. Repeat with five fresh Minecraft launches per mode. To measure a cold cache, rename the client recipewire-cache directory while Minecraft is closed. Let the cache save before restarting for a disk hit. Check the recorded cache state. Keep failed attempts and singleplayer sessions out of the comparison. Cross-check join times manually on an instance without JEC before publishing results.
 
-Each completed join writes one CSV and JSON pair in jec-benchmarks in the game directory. The inventory measurement updates the same pair. Run `python3 benchmark.py /path/to/jec-benchmarks > summary.csv` for per-machine, network, JVM, heap, first/repeat and cache-state counts, medians, ranges and percentage changes. Compare the same modpack and benchmark version only.
+Each completed join writes one CSV and JSON pair in jec-benchmarks in the game directory. The inventory measurement updates the same pair. Run `python3 benchmark.py /path/to/jec-benchmarks > summary.csv` for per-version, machine, network, JVM, heap, first/repeat and cache-state counts, medians, ranges and percentage changes. Compare the same modpack and benchmark version only.
 
 Join time spans ConnectScreen opening through the first end-of-render tick after login with a player and no active screen. This approximates playability. The login split includes handshake and server work. Inventory time starts at screen opening and ends at the first post-render event, excluding input and screen construction. Packet time covers the main-thread recipe handler. JEI startup, Lucene refresh and per-plugin recipe registration can overlap. Do not sum those durations. Missing measurements are blank or null. Heap and garbage collection are JVM-wide. Cache bytes reflect files present at export and may precede an asynchronous save. No server address or player identity is exported.
 

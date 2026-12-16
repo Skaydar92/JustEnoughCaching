@@ -14,6 +14,7 @@ final class ClientTiming {
         var bus=MinecraftForge.EVENT_BUS;
         bus.addListener(ClientTiming::opening);
         bus.addListener(ClientTiming::login);
+        bus.addListener(ClientTiming::world);
         bus.addListener(ClientTiming::frame);
         bus.addListener(ClientTiming::render);
         bus.addListener(ClientTiming::logout);
@@ -44,6 +45,9 @@ final class ClientTiming {
             player=type.getField("f_91074_");
             screen=ScreenEvent.class.getMethod("getScreen");
         }catch(ReflectiveOperationException e){Benchmark.error(e);}
+    }
+    private static void world(RenderLevelStageEvent event){
+        if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_LEVEL)Benchmark.world();
     }
     private static void frame(TickEvent.RenderTickEvent event){
         if(event.phase!=TickEvent.Phase.END || !Benchmark.waiting() || current==null || player==null)return;

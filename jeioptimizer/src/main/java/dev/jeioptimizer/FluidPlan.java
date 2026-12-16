@@ -63,6 +63,11 @@ public final class FluidPlan {
             default -> false;
         };
     }
+    // Forge 47 FluidBucketWrapper.fill returns zero for these containers.
+    // Create discards the resulting unchanged item. Never assume this for subclasses.
+    static boolean rejectsFill(int count,boolean milk,boolean occupied){
+        return count!=1 || milk || occupied;
+    }
     public void tank(IFluidHandlerItem handler,FluidStack stack){
         tanks++;single=stack;
         // The listed handler implementations only edit NBT on the same
@@ -71,7 +76,9 @@ public final class FluidPlan {
         // Create 6.0.8 GenericItemFilling rejects this exact wrapper on other item classes.
         if(original!=null && handler.getClass()==net.minecraftforge.fluids.capability.wrappers.FluidBucketWrapper.class){
             var item=original.m_41720_();
-            if(item.getClass()!=net.minecraft.world.item.BucketItem.class && !(item instanceof net.minecraft.world.item.MilkBucketItem))inPlace=true;
+            boolean milk=item instanceof net.minecraft.world.item.MilkBucketItem;
+            if(item.getClass()!=net.minecraft.world.item.BucketItem.class && !milk)inPlace=true;
+            else if(handler.getContainer()==original && rejectsFill(original.m_41613_(),milk,!stack.isEmpty()))inPlace=true;
         }
     }
     public Iterator<FluidStack> select(Collection<FluidStack> fluids){

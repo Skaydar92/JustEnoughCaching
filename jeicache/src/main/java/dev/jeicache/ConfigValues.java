@@ -8,15 +8,26 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 // Limit normalization to known config files. Unrecognized syntax falls back to raw bytes.
 final class ConfigValues {
     static boolean supported(String path){
+        if(clientIni(path))return true;
         return switch(path){
             case "powah.json5","packetfixer.properties","oculus.properties" -> true;
             default -> false;
         };
     }
+    private static boolean clientIni(String path){
+        return path.equals(java.nio.file.Path.of("jei","client","jei-client.ini").toString());
+    }
     static String digest(String path,byte[] bytes){
         try{
             var f=new Fingerprint();
-            if(path.equals("powah.json5")){
+            if(clientIni(path)){
+                // Match MezzConfig's full-line comments and blank lines only.
+                // Keep section names, values, duplicates and order verbatim.
+                String text=UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
+                var comment=java.util.regex.Pattern.compile("\\s*#.*");
+                f.value("jei-client-lines-v1");
+                text.lines().filter(line->!line.isBlank() && !comment.matcher(line).matches()).forEach(f::value);
+            }else if(path.equals("powah.json5")){
                 String text=UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
                 try(var reader=new JsonReader(new StringReader(text))){
                     reader.setLenient(true);

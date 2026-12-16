@@ -20,7 +20,7 @@ public final class Benchmark {
         final String id=SESSION+"-"+(++sequence);
         final Thread owner=Thread.currentThread();
         final long start=System.nanoTime(),heap=used(),gc=gcTime();
-        long login,play,opening,inventory,after,gcAfter;
+        long login,world,play,opening,inventory,after,gcAfter;
         final Map<String,Long> starts=new HashMap<>(),times=new HashMap<>(),plugins=new TreeMap<>();
     }
     static void error(Exception e){LoggerFactory.getLogger("jec").warn("Benchmark unavailable",e);}
@@ -36,6 +36,9 @@ public final class Benchmark {
     }
     static void login(){if(run!=null && run.login==0)run.login=System.nanoTime();}
     static boolean waiting(){return run!=null && run.login!=0 && run.play==0;}
+    static void world(){
+        if(waiting() && run.world==0)run.world=System.nanoTime();
+    }
     static void play(){
         if(!waiting())return;
         run.play=System.nanoTime();run.after=used();run.gcAfter=gcTime();
@@ -67,6 +70,9 @@ public final class Benchmark {
         data.put("join_number",sequence);data.put("java",System.getProperty("java.version"));
         data.put("max_heap_bytes",Runtime.getRuntime().maxMemory());
         data.put("cache",MODE.equals("baseline")?"disabled":WarmCache.benchmarkState);
+        data.put("jec_version","0.18.0-alpha.1");
+        data.put("world_render_ms",r.world==0?null:ms(r.world-r.start));
+        data.put("render_to_screen_clear_ms",r.world==0?null:ms(r.play-r.world));
         data.put("join_ms",ms(r.play-r.start));data.put("connect_to_login_ms",ms(r.login-r.start));
         data.put("login_to_frame_ms",ms(r.play-r.login));data.put("inventory_ms",ms(r.inventory));
         for(String key:List.of("packet","jei","search"))data.put(key+"_ms",ms(r.times.getOrDefault(key,0L)));

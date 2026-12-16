@@ -5,6 +5,45 @@ import io.netty.channel.embedded.EmbeddedChannel;
 public class WarmTest {
     public static void verify()throws Exception{
         SupplierTest.run();
+        var ini=Path.of("jei","client","jei-client.ini").toString();
+        assert ConfigValues.supported(ini) && !ConfigValues.supported("jei-client.ini");
+        String base=ConfigValues.digest(ini,"[search]\nmode = true\n".getBytes());
+        assert base.equals(ConfigValues.digest(ini," # changed\r\n[search]\r\n\r\nmode = true".getBytes()));
+        assert !base.equals(ConfigValues.digest(ini,"[search]\nmode = false".getBytes()));
+        assert !base.equals(ConfigValues.digest(ini,"[search]\nmode = true # literal".getBytes()));
+        System.out.println("PASS: JEI non-setting lines ignored and real changes detected");
+        var buf=new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        try{
+            var input=new net.minecraft.nbt.CompoundTag();
+            input.m_128359_("id","minecraft:book");
+            var other=new net.minecraft.nbt.CompoundTag();
+            other.m_128359_("id","minecraft:stone");
+            var writer=new Rows.Column();
+            writer.writeTag(buf,input);
+            int literal=buf.writerIndex();
+            writer.writeTag(buf,input.m_6426_());
+            writer.writeTag(buf,input);
+            assert buf.writerIndex()==literal+2;
+            writer.writeTag(buf,other);
+            var reader=new Rows.Column();
+            int[] remaining={1024};
+            var firstTag=reader.readTag(buf,remaining);
+            firstTag.m_128359_("id","mutated");
+            assert reader.readTag(buf,remaining).equals(input);
+            assert reader.readTag(buf,remaining).equals(input);
+            assert reader.readTag(buf,remaining).equals(other);
+            assert !buf.isReadable();
+            buf.clear();buf.writeByte(2);
+            try{reader.readTag(buf,remaining);throw new AssertionError();}
+            catch(IllegalArgumentException expected){}
+            buf.clear();reader=new Rows.Column();
+            var again=new Rows.Column();
+            again.writeTag(buf,input);again.writeTag(buf,input);
+            reader.readTag(buf,remaining);
+            try{reader.readTag(buf,new int[]{0});throw new AssertionError();}
+            catch(IllegalArgumentException expected){}
+            System.out.println("PASS: repeated NBT roundtrip, copy isolation, missing references and expansion limit");
+        }finally{buf.release();}
         
         var channel=new EmbeddedChannel();
         byte[] sha=Fingerprint.sha(new byte[]{1,2});
