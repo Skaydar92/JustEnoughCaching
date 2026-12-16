@@ -2,6 +2,8 @@
 
 [0.19.0-alpha.1 changes and test instructions](releases/0.19.0-alpha.1/NOTES.md)
 
+[Compare ATM9 Expert timings for 0.18 and 0.19](benchmarks/thinkpad-0.19.0-alpha.1.md)
+
 [Compare ATM9 Expert timings for 0.17 and 0.18](benchmarks/thinkpad-0.18.0-alpha.1.md)
 
 [0.18.0-alpha.1 changes and test instructions](releases/0.18.0-alpha.1/NOTES.md)
