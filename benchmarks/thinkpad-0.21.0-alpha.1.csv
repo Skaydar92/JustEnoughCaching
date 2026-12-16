@@ -1,0 +1,5 @@
+cache,join_number,join_ms,inventory_ms,modernfix_seconds,jei_seconds,registration_seconds,gt_plugin_ms,gt_batches_ms,gt_lookup_ms,gt_restore_ms,gt_fallback_ms,gt_reused,connect_to_login_ms,login_to_frame_ms
+cold,1,73135.954503,434.062173,74.553444,50.23,35.29,7709,6280,46,0,5451,0,,
+disk,1,44703.094262,416.54826,46.158947,25.56,17.42,2281,1000,67,93,464,65875,,
+ram,2,32983.015821,258.57671,33.010414,20.30,15.09,778.8,730,54,86,244,65875,,
+ram,3,31425.787187,230.742478,31.45284,19.57,14.67,678.9,635,50,81,177,65875,,

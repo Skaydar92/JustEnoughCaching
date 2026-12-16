@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[ThinkPad 0.21 join timings and GTCEu breakdown](benchmarks/thinkpad-0.21.0-alpha.1.md)
+
 [0.21.0-alpha.1 changes and allocation results](releases/0.21.0-alpha.1/NOTES.md)
 
 [0.20.0-alpha.1 changes and test instructions](releases/0.20.0-alpha.1/NOTES.md)
