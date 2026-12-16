@@ -96,6 +96,14 @@ public final class WarmCache {
         if(c==null)return;
         unpublish();
         c.suppliers.close();
+        long gtNs=0,gtCount=0;
+        for(var batch:c.batches.entrySet()){
+            if(batch.getKey().startsWith("gtceu:")){
+                gtNs+=batch.getValue()[0];
+                gtCount+=batch.getValue()[1];
+            }
+        }
+        if(gtCount>0)LOG.info("GTCEu JEI batches {} ms for {} recipes",gtNs/1000000,gtCount);
         LOG.info("Vanilla anvil records pre-inflated {}",c.prepared);
         c.batches.entrySet().stream().sorted((a,b)->Long.compare(b.getValue()[0],a.getValue()[0])).limit(10).forEach(e->{
             var v=e.getValue();

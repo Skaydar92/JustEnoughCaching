@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[0.20.0-alpha.1 changes and test instructions](releases/0.20.0-alpha.1/NOTES.md)
+
 [0.19.0-alpha.1 changes and test instructions](releases/0.19.0-alpha.1/NOTES.md)
 
 [Compare ATM9 Expert timings for 0.18 and 0.19](benchmarks/thinkpad-0.19.0-alpha.1.md)

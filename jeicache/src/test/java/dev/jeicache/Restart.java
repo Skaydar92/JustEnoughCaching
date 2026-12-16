@@ -32,7 +32,15 @@ public class Restart {
             c.anvils.put(t,Packed.of(new byte[20000]));c.grind=Packed.of(new byte[]{1,2});
             c.suppliers.stacks.add(new SupplierCache.Stack(false,t));
             int[][] roles=new int[SupplierCache.ROLES.length][];roles[0]=new int[]{0,0};
-            c.suppliers.rows.put(row,roles);
+            var entry=new SupplierCache.Entry(roles);
+            Object first=new String("recipe"), second=new String("recipe");
+            assert !entry.matches(first);
+            entry.bind(first);
+            assert entry.matches(first) && !entry.matches(second);
+            entry.bind(second);
+            assert entry.matches(second) && !entry.matches(first);
+            c.suppliers.rows.put(row,entry);
+            System.out.println("PASS: GT identity rejects equal replacements and supports rebinding");
             var frozen=List.copyOf(entries);
             storage.getSearchResults("key12345",v->{});
             SearchDisk.capture(c,directory,frozen);
@@ -106,7 +114,8 @@ public class Restart {
         assert c.fromDisk && c.lookup(tip).equals(Set.of("book","Bücher"));
         assert c.anvils.get(t).unpack().length==20000 && c.grind.unpack()[1]==2;
         assert c.suppliers.stacks.get(0).data().equals(t);
-        assert Arrays.equals(c.suppliers.rows.get(row)[0],new int[]{0,0});
+        assert !c.suppliers.rows.get(row).matches("recipe");
+        assert Arrays.equals(c.suppliers.rows.get(row).roles[0],new int[]{0,0});
         for(var changed:List.of(new SessionKey("else","recipes","tags",key.config(),1),
             new SessionKey("host","new","tags",key.config(),1),new SessionKey("host","recipes","new",key.config(),1),
             new SessionKey("host","recipes","tags",Map.of(),1)))

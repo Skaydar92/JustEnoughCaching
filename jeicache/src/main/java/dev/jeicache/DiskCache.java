@@ -75,7 +75,7 @@ final class DiskCache {
     }
     static Map<String,String> inputs(SessionKey k,String modHash,Path root)throws Exception{
         var fields=new TreeMap<String,String>();
-        fields.put("version",hash("0.19.0-alpha.1"));
+        fields.put("version",hash("0.20.0-alpha.1"));
         fields.put("mods",hash(modHash));
         int split=k.endpoint().lastIndexOf('|');
         fields.put("endpoint",hash(split<0?k.endpoint():k.endpoint().substring(0,split)));
@@ -143,7 +143,7 @@ final class DiskCache {
                  List<SupplierCache.Stack> stacks,Map<SupplierCache.Key,int[][]> rows,Map<String,Map<String,byte[]>> search,Map<String,String> proofs){
         Image(WarmCache c){
             this(c.diskKey,c.fields,new HashMap<>(c.anvils),c.grind,new HashMap<>(c.tips),
-                List.copyOf(c.suppliers.stacks),new HashMap<>(c.suppliers.rows),Map.copyOf(c.search),Map.copyOf(c.proofs));
+                List.copyOf(c.suppliers.stacks),c.suppliers.snapshotRows(),Map.copyOf(c.search),Map.copyOf(c.proofs));
         }
     }
     static void save(WarmCache c){
@@ -303,7 +303,7 @@ final class DiskCache {
                     row[r]=new int[len];s.used+=24L+4L*len;
                     for(int j=0;j<len;j++)row[r][j]=limit(d.readInt(),s.stacks.size()-1);
                 }
-                if(s.used>SupplierCache.LIMIT || s.rows.put(k,row)!=null)throw new IOException("Invalid supplier");
+                if(s.used>SupplierCache.LIMIT || s.rows.put(k,new SupplierCache.Entry(row))!=null)throw new IOException("Invalid supplier");
             }
             int remaining=SearchDisk.MAX;
             for(int i=limit(d.readInt(),6);i>0;i--){

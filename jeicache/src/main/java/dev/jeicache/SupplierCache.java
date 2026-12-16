@@ -23,19 +23,32 @@ public final class SupplierCache {
     private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("jeicache");
     record Key(ResourceLocation category, ResourceLocation recipe, String impl, String handler, int mask){}
     record Stack(boolean fluid, CompoundTag data){}
-    final Map<Key,int[][]> rows=new HashMap<>();
+    static final class Entry {
+        final int[][] roles;
+        private java.lang.ref.WeakReference<Object> original;
+        Entry(int[][] roles){this.roles=roles;}
+        boolean matches(Object recipe){return recipe!=null && original!=null && original.refersTo(recipe);}
+        void bind(Object recipe){original=new java.lang.ref.WeakReference<>(recipe);}
+    }
+    Map<Key,int[][]> snapshotRows(){
+        var copy=new HashMap<Key,int[][]>(rows.size()*4/3+1);
+        rows.forEach((key,entry)->copy.put(key,entry.roles));
+        return copy;
+    }
+    final Map<Key,Entry> rows=new HashMap<>();
     final Map<Stack,Integer> ids=new HashMap<>();
     final List<Stack> stacks=new ArrayList<>();
     private RecipeManager recipes;
     private ITypedIngredient<?>[] current;
     long used;
     private int hits,attempts,gtHits,gtSeen,gtRetained,shapelessHits;
-    private final Map<Key,java.lang.ref.WeakReference<Object>> gtOriginal=new HashMap<>();
+    private long validationNs,restoreNs,fallbackNs;
     private boolean gtEnabled;
     private final AnvilSuppliers anvil=new AnvilSuppliers();
     private boolean warned;
     void open(RecipeManager manager){
         anvil.reset();
+        validationNs=restoreNs=fallbackNs=0;
         recipes=dev.jeicache.Settings.flag("recipewire.noSuppliers")?null:manager;
         current=new ITypedIngredient<?>[stacks.size()];hits=attempts=shapelessHits=gtSeen=gtHits=gtRetained=0;
         gtEnabled=!dev.jeicache.Settings.flag("recipewire.noGT");
@@ -44,6 +57,7 @@ public final class SupplierCache {
         anvil.report();
         recipes=null;current=null;
         LOG.info("Create automatic shapeless suppliers reused {}",shapelessHits);
+        LOG.info("GTCEu lookup and validation {} ms, restore {} ms, JEI fallback {} ms",validationNs/1000000,restoreNs/1000000,fallbackNs/1000000);
         LOG.info("GTCEu seen {}, same instances {}, reused {}",gtSeen,gtRetained,gtHits);
         LOG.info("JEI ingredient suppliers reused {} of {} eligible, stored {}, distinct stacks {}, estimated {} MiB",hits,attempts,rows.size(),stacks.size(),used>>20);
     }
@@ -55,6 +69,7 @@ public final class SupplierCache {
     }
     public <T> RecipeIngredientSupplier resolve(T recipe,IRecipeCategory<T> category,IIngredientManager manager,Set<RecipeIngredientRole> roles){
         Key key=null;
+        boolean gt=false;
         try{
             if(recipes!=null && recipe instanceof mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe){
                 var direct=anvil.resolve(recipe,category,manager,roles);
@@ -63,39 +78,51 @@ public final class SupplierCache {
             if(recipes!=null && recipe instanceof Recipe<?> r){
                 var type=category.getRecipeType().getUid();
                 String uid=type.toString();
-                boolean gt=uid.startsWith("gtceu:");
+                gt=uid.startsWith("gtceu:");
                 if(gt)gtSeen++;
                 if(eligible(uid) && (!gt || gtEnabled)){
+                    long start=gt?System.nanoTime():0;
+                    Entry entry=null;
                     boolean retained=false;
                     var id=r.m_6423_();
                     if(id!=null){
                         int mask=0;
                         for(var role:roles)mask|=1<<role.ordinal();
                         key=new Key(type,id,r.getClass().getName(),category.getClass().getName(),mask);
-                        var previous=gt?gtOriginal.get(key):null;
-                        retained=previous!=null && previous.get()==r;
+                        entry=rows.get(key);
+                        retained=gt && entry!=null && entry.matches(r);
                         if(retained)gtRetained++;
                         if(!retained && recipes.m_44043_(id).orElse(null)!=r)key=null;
                     }
+                    if(gt)validationNs+=System.nanoTime()-start;
                     if(key!=null){
                         attempts++;
-                        var row=rows.get(key);
-                        if(row!=null){
-                            var result=restore(row,index->fresh(index,manager));
-                            if(result!=null){if(uid.equals("create:automatic_shapeless"))shapelessHits++;if(gt){gtHits++;if(!retained)gtOriginal.put(key,new java.lang.ref.WeakReference<>(recipe));}hits++;return result;}
+                        if(entry!=null){
+                            if(gt)start=System.nanoTime();
+                            var result=restore(entry.roles,index->fresh(index,manager));
+                            if(gt)restoreNs+=System.nanoTime()-start;
+                            if(result!=null){
+                                if(uid.equals("create:automatic_shapeless"))shapelessHits++;
+                                if(gt){
+                                    gtHits++;
+                                    if(!retained)entry.bind(recipe);
+                                }
+                                hits++;
+                                return result;
+                            }
                             rows.remove(key);
                         }
                     }
                 }
             }
         }catch(RuntimeException e){if(key!=null)rows.remove(key);key=null;warn(e);}
+        long fallbackStart=gt?System.nanoTime():0;
         var normal=IngredientSupplierHelper.getIngredientSupplier(recipe,category,manager,roles);
+        if(gt)fallbackNs+=System.nanoTime()-fallbackStart;
         if(key!=null && used<LIMIT && normal!=null){
             try{
-                remember(key,normal);
-                if(rows.containsKey(key) && key.category.toString().startsWith("gtceu:")){
-                    gtOriginal.put(key,new java.lang.ref.WeakReference<>(recipe));used+=96;
-                }
+                var added=remember(key,normal,gt);
+                if(gt && added!=null)added.bind(recipe);
             }catch(RuntimeException e){warn(e);}
         }
         return normal;
@@ -118,24 +145,30 @@ public final class SupplierCache {
         ids.put(frozen,index);stacks.add(frozen);used+=cost;
         return index;
     }
-    void remember(Key key,RecipeIngredientSupplier supplier){
-        if(!supplier.getFocusLinks().isEmpty())return;
+    Entry remember(Key key,RecipeIngredientSupplier supplier,boolean gt){
+        if(!supplier.getFocusLinks().isEmpty())return null;
         int[][] row=new int[ROLES.length][];
         long cost=256;
         for(var role:ROLES){
             var list=supplier.getIngredients(role);
             if(list.isEmpty())continue;
-            if(list.size()>4096)return;
+            if(list.size()>4096)return null;
             int[] values=new int[list.size()];
             int i=0;
             for(var item:list){
                 int id=intern(item);
-                if(id<0)return;
+                if(id<0)return null;
                 values[i++]=id;
             }
             row[role.ordinal()]=values;cost+=24L+4L*values.length;
         }
-        if(cost>256 && used+cost<=LIMIT){rows.put(key,row);used+=cost;}
+        if(cost==256)return null;
+        if(gt)cost+=96;
+        if(used+cost>LIMIT)return null;
+        var entry=new Entry(row);
+        rows.put(key,entry);
+        used+=cost;
+        return entry;
     }
     private ITypedIngredient<?> fresh(int id,IIngredientManager manager){
         Stack s=stacks.get(id);
