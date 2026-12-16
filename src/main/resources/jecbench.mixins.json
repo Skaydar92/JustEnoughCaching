@@ -4,6 +4,6 @@
   "package":"dev.justenoughcaching.mixin",
   "plugin":"dev.justenoughcaching.BenchmarkGate",
   "compatibilityLevel":"JAVA_17",
-  "client":["StarterTimer","SearchTimer","PacketTimer","PluginTimer"],
+  "client":["StarterTimer","SearchTimer","PacketTimer","PluginTimer","GTStageTimer"],
   "injectors":{"defaultRequire":0}
 }

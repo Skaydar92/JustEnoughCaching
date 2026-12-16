@@ -4,13 +4,18 @@ import com.google.gson.JsonParser;
 
 public class BenchmarkTest {
     public static void main(String[] args)throws Exception{
+        boolean multiple=args[0].endsWith("-multiple");
+        if(multiple)args[0]="enabled";
         Benchmark.login();
         assert !Benchmark.waiting();
         Benchmark.connect();Benchmark.login();
         assert Benchmark.waiting();
-        Benchmark.begin("packet");Benchmark.end("packet");
+        Benchmark.begin("packet");
+        if(args[0].equals("baseline"))Benchmark.end("packet");
+        Benchmark.begin("gt_machine");Benchmark.end("gt_machine");
         Benchmark.begin("jei");Benchmark.plugin("test",1000000);Benchmark.end("jei");
-        if(args[0].equals("enabled")){Benchmark.world();Benchmark.world();}
+        if(args[0].equals("enabled")){Benchmark.end("packet");Benchmark.world();Benchmark.world();}
+        if(multiple){Benchmark.begin("packet");Benchmark.end("packet");}
         Benchmark.play();Benchmark.open();if(args[0].equals("enabled"))Benchmark.beforeRender();Benchmark.rendered();
         Benchmark.logout();
         Path dir=Path.of("jec-benchmarks");
@@ -28,6 +33,20 @@ public class BenchmarkTest {
                 if(args[0].equals("enabled")){
                     double sum=obj.get("world_render_ms").getAsDouble()+obj.get("render_to_screen_clear_ms").getAsDouble();
                     assert Math.abs(sum-obj.get("join_ms").getAsDouble())<0.001;
+                }
+                assert obj.get("gt_machine_ms").getAsDouble()>0;
+                assert obj.get("gt_veins_ms").isJsonNull();
+                if(multiple){
+                    assert obj.get("packet_calls").getAsInt()==2;
+                    for(String key:java.util.List.of("login_to_packet_ms","packet_to_frame_ms","packet_before_jei_ms","packet_after_jei_ms"))
+                        assert obj.get(key).isJsonNull();
+                }else{
+                    double phases=obj.get("login_to_packet_ms").getAsDouble()+obj.get("packet_ms").getAsDouble()+obj.get("packet_to_frame_ms").getAsDouble();
+                    assert Math.abs(phases-obj.get("login_to_frame_ms").getAsDouble())<0.001;
+                    if(args[0].equals("enabled")){
+                        double packet=obj.get("packet_before_jei_ms").getAsDouble()+obj.get("jei_ms").getAsDouble()+obj.get("packet_after_jei_ms").getAsDouble();
+                        assert Math.abs(packet-obj.get("packet_ms").getAsDouble())<0.001;
+                    }else assert obj.get("packet_before_jei_ms").isJsonNull() && obj.get("packet_after_jei_ms").isJsonNull();
                 }
                 assert obj.get("network").getAsString().equals("LAN");
                 assert obj.get("mode").getAsString().equals(args[0]);

@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[0.22.0-alpha.1 join and GTCEu profiling](releases/0.22.0-alpha.1/NOTES.md)
+
 [ThinkPad 0.21 join timings and GTCEu breakdown](benchmarks/thinkpad-0.21.0-alpha.1.md)
 
 [0.21.0-alpha.1 changes and allocation results](releases/0.21.0-alpha.1/NOTES.md)
@@ -38,7 +40,7 @@ Run `./gradlew clean build`. The distributable jar is under build/libs at the ro
 
 ```sh
 bash validation/lifecycle.sh "$LIBRARIES" "$JEI"
-bash validation/transform.sh "$LIBRARIES" "$JEI" "$MEZZCONFIG" "$LAUNCHWRAPPER" "$CREATE" "$ELEMENTALCRAFT" "$JER" "$IRON"
+bash validation/transform.sh "$LIBRARIES" "$JEI" "$MEZZCONFIG" "$LAUNCHWRAPPER" "$CREATE" "$ELEMENTALCRAFT" "$JER" "$IRON" "$GTCEU"
 ```
 
 ## LAN benchmarks for ATM9 Expert

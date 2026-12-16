@@ -6,6 +6,6 @@ public final class JEICache {
             DiskCache.preload();
             DiskCache.prepare();
         }
-        org.slf4j.LoggerFactory.getLogger("jeicache").info("JEICache 0.21.0-alpha.1 loaded");
+        org.slf4j.LoggerFactory.getLogger("jeicache").info("JEICache 0.22.0-alpha.1 loaded");
     }
 }

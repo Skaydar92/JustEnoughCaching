@@ -25,7 +25,7 @@ public class TransformSix {
     go.setAccessible(true);go.invoke(null,MixinEnvironment.Phase.DEFAULT);
     var env=MixinEnvironment.getCurrentEnvironment();
     var t=(IMixinTransformer)env.getActiveTransformer();
-    for(String name:List.of("com.simibubi.create.compat.jei.category.SpoutCategory","io.redspace.ironsspellbooks.jei.ArcaneAnvilJeiRecipe","jeresources.util.LootTableHelper","sirttas.elementalcraft.api.pureore.injector.AbstractPureOreRecipeInjector","com.simibubi.create.compat.jei.CreateJEI$CategoryBuilder","gui.ingredients.ListElementInfo","library.plugins.vanilla.grindstone.GrindstoneRecipeMaker","library.recipes.RecipeManagerInternal","library.plugins.vanilla.anvil.AnvilRecipeMaker","forge.startup.StartEventObserver","common.search.LuceneSearchStorage","library.startup.JeiStarter","library.load.PluginCaller")){
+    for(String name:List.of("com.simibubi.create.compat.jei.category.SpoutCategory","io.redspace.ironsspellbooks.jei.ArcaneAnvilJeiRecipe","jeresources.util.LootTableHelper","sirttas.elementalcraft.api.pureore.injector.AbstractPureOreRecipeInjector","com.simibubi.create.compat.jei.CreateJEI$CategoryBuilder","gui.ingredients.ListElementInfo","library.plugins.vanilla.grindstone.GrindstoneRecipeMaker","library.recipes.RecipeManagerInternal","library.plugins.vanilla.anvil.AnvilRecipeMaker","forge.startup.StartEventObserver","common.search.LuceneSearchStorage","library.startup.JeiStarter","library.load.PluginCaller","com.gregtechceu.gtceu.integration.jei.GTJEIPlugin")){
        String cls=name.startsWith("io.redspace.")||name.startsWith("jeresources.")||name.startsWith("sirttas.")||name.startsWith("com.")?name:"mezz.jei."+name;
        var bytes=TransformSix.class.getResourceAsStream("/"+cls.replace('.','/')+".class").readAllBytes();
        var result=t.transformClass(env,cls,bytes);
@@ -41,14 +41,14 @@ public class TransformSix {
          }
          new Analyzer<>(new BasicVerifier()).analyze(n.name,m);
        }
-       int expected=mode.equals("off")?0:cls.endsWith("PluginCaller")?1:cls.endsWith("JeiStarter")||cls.endsWith("LuceneSearchStorage")?2:0;
+       int expected=mode.equals("off")?0:cls.endsWith("GTJEIPlugin")?12:cls.endsWith("PluginCaller")?1:cls.endsWith("JeiStarter")||cls.endsWith("LuceneSearchStorage")?2:0;
        if(timers<expected || (expected==0 && timers>0))throw new AssertionError(cls+" timers "+timers);
        System.out.println("CHECK "+mode+" "+cls+" timers "+timers+" hooks "+hooks);
        if(mode.equals("baseline")){
            if(found || hooks!=0)throw new AssertionError(cls);
            continue;
        }
-       if(cls.endsWith("JeiStarter") || cls.endsWith("PluginCaller"))continue;
+       if(cls.endsWith("GTJEIPlugin") || cls.endsWith("JeiStarter") || cls.endsWith("PluginCaller"))continue;
        if((cls.endsWith("SpoutCategory"))&&!direct)throw new AssertionError("Missing original generator reference");
        System.out.println("APPLIED "+cls+" "+found);
        if((cls.endsWith("SpoutCategory") && hooks!=4)||(cls.endsWith("ArcaneAnvilJeiRecipe") && hooks!=5))throw new AssertionError(hooks);if(cls.startsWith("jeresources.") && hooks!=2)throw new AssertionError(hooks);if(!found || hooks==0)throw new AssertionError(cls);
