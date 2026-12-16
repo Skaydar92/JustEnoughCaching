@@ -10,6 +10,8 @@
     "CreateMixin",
     "ArcaneMixin",
     "OreMixin",
+    "WcwtPreviewMixin",
+    "WcwtMatchMixin",
     "JerMixin"
   ],
   "injectors": {

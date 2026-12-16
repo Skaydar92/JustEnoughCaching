@@ -83,7 +83,7 @@ public final class Benchmark {
         data.put("join_number",sequence);data.put("java",System.getProperty("java.version"));
         data.put("max_heap_bytes",Runtime.getRuntime().maxMemory());
         data.put("cache",MODE.equals("baseline")?"disabled":WarmCache.benchmarkState);
-        data.put("jec_version","0.22.0-alpha.1");
+        data.put("jec_version","0.23.0-alpha.1");
         data.put("world_render_ms",r.world==0?null:ms(r.world-r.start));
         data.put("render_to_screen_clear_ms",r.world==0?null:ms(r.play-r.world));
         data.put("join_ms",ms(r.play-r.start));data.put("connect_to_login_ms",ms(r.login-r.start));

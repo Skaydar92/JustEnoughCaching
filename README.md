@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[0.23.0-alpha.1 optional WCWT preview optimization](releases/0.23.0-alpha.1/NOTES.md)
+
 [ThinkPad 0.22 join phases and GTCEu timings](benchmarks/thinkpad-0.22.0-alpha.1.md)
 
 [0.22.0-alpha.1 join and GTCEu profiling](releases/0.22.0-alpha.1/NOTES.md)
@@ -36,7 +38,7 @@ Each component reads its own properties file in config on startup. Servers use r
 
 ## Build
 
-Use a JDK with Java 17 support. Install a Forge 47.3.0 server and copy its libraries directory to local/libraries. Put jei-1.20.1-forge-15.75.0.244.jar and irons_spellbooks-1.20.1-3.16.4.jar in local/. These dependencies are not redistributed.
+Use a JDK with Java 17 support. Install a Forge 47.3.0 server and copy its libraries directory to local/libraries. Put jei-1.20.1-forge-15.75.0.244.jar, irons_spellbooks-1.20.1-3.16.4.jar and appliedenergistics2-forge-15.4.12.jar in local/. These dependencies are not redistributed.
 
 Run `./gradlew clean build`. The distributable jar is under build/libs at the root. The build runs packet, cache, restart and optimizer checks. For additional validation run the following from the root with paths to the corresponding jars.
 

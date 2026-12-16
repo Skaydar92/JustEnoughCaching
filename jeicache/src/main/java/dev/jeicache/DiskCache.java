@@ -75,7 +75,7 @@ final class DiskCache {
     }
     static Map<String,String> inputs(SessionKey k,String modHash,Path root)throws Exception{
         var fields=new TreeMap<String,String>();
-        fields.put("version",hash("0.22.0-alpha.1"));
+        fields.put("version",hash("0.23.0-alpha.1"));
         fields.put("mods",hash(modHash));
         int split=k.endpoint().lastIndexOf('|');
         fields.put("endpoint",hash(split<0?k.endpoint():k.endpoint().substring(0,split)));
