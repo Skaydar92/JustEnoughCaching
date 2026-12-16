@@ -26,6 +26,12 @@ The full client log confirms that the 0.17 connection began at 10:15:35.439. JEI
 
 JEC waits for an end-of-render tick with a player and no active screen. ModernFix uses a separate in-game marker. The log does not establish whether the game was responsive during the gap or why JEC waited. The raw JEC measurement remains in the CSV with an exclusion flag. Compare ModernFix to ModernFix across versions. The 0.38-second difference calculated from unrounded values is too small to establish a trend from one restart per version.
 
+## Follow-up restart with a configuration change
+
+The follow-up took **69.76 seconds** on the JEC timer and **70.70 seconds** on ModernFix. RecipeWire restored the recipe packet, but JEI rejected its disk snapshot after detecting a change in `jei/client/jei-client.ini`. JEI startup took 51.33 seconds and the client saved a new 24 MiB snapshot.
+
+The CSV marks this run as `config_rebuild`. It is excluded from the disk-hit comparison and from the original cold-start comparison because it reused the recipe packet. The replacement JEC disk-hit time is still unavailable.
+
 ## Recipe registration after restart
 
 | Plugin | 0.16 | 0.17 |
