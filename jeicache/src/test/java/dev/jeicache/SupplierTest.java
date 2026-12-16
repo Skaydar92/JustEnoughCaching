@@ -40,6 +40,22 @@ final class SupplierTest {
         var b=cache.restore(row,i->new TestValue("second"+i));
         assert b.getIngredients(output).get(0).getIngredient().equals("second1");
         assert b.getIngredients(input).get(0)!=a.getIngredients(input).get(0);
+        int[][] pair=new int[row.length][];
+        pair[input.ordinal()]=new int[]{3,4};
+        assert cache.restore(pair,i->i==4?null:new TestValue("third"+i))==null;
+        var c=cache.restore(pair,i->{
+            var nested=cache.restore(row,j->new TestValue("nested"));
+            assert nested.getIngredients(output).equals(b.getIngredients(output));
+            return new TestValue("third"+i);
+        });
+        assert c.getIngredients(output).isEmpty();
+        assert c.getIngredients(input).equals(List.of(new TestValue("third3"),new TestValue("third4")));
+        assert b.getIngredients(input).size()==3 && b.getIngredients(output).size()==1;
+        int[][] large=new int[row.length][];
+        large[output.ordinal()]=new int[4096];
+        assert cache.restore(large,i->new TestValue("bulk")).getIngredients(output).size()==4096;
+        assert cache.restore(new int[row.length][],i->null).getIngredients(output).isEmpty();
+        System.out.println("PASS: nested restores, partial failure, map isolation and 4096 ingredient group");
         cache.close();
         System.out.println("PASS: synthetic JEI supplier roles, order, duplicates, fallback and fresh session values");
     }

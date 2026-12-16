@@ -181,24 +181,51 @@ public final class SupplierCache {
         if(item.m_41619_() || !s.data.equals(item.m_41739_(new CompoundTag())))return null;
         return manager.createTypedIngredient(VanillaTypes.ITEM_STACK,item).orElse(null);
     }
-    RecipeIngredientSupplier restore(int[][] row,java.util.function.IntFunction<ITypedIngredient<?>> factory){
-        var map=new EnumMap<RecipeIngredientRole,List<ITypedIngredient<?>>>(RecipeIngredientRole.class);
-        for(var role:ROLES){
-            var group=row[role.ordinal()];
-            if(group==null)continue;
-            var list=new ArrayList<ITypedIngredient<?>>(group.length);
-            for(int id:group){
-                if(id>=current.length)current=Arrays.copyOf(current,Math.max(id+1,current.length*2+16));
-                var item=current[id];
-                if(item==null){
-                    item=factory.apply(id);
-                    if(item==null)return null;
-                    current[id]=item;
-                }
-                list.add(item);
-            }
-            map.put(role,list);
+    // JEI 15.75.0.244 copies the map and uses List.copyOf on each value.
+    // Lend out only the temporary map. Nested calls get their own map.
+    private EnumMap<RecipeIngredientRole,List<ITypedIngredient<?>>> scratch;
+
+    private ITypedIngredient<?> ingredient(int id,java.util.function.IntFunction<ITypedIngredient<?>> factory){
+        if(id>=current.length)current=Arrays.copyOf(current,Math.max(id+1,current.length*2+16));
+        var item=current[id];
+        if(item==null)current[id]=item=factory.apply(id);
+        return item;
+    }
+
+    private List<ITypedIngredient<?>> group(int[] ids,java.util.function.IntFunction<ITypedIngredient<?>> factory){
+        if(ids.length==0)return List.of();
+        var first=ingredient(ids[0],factory);
+        if(first==null)return null;
+        if(ids.length==1)return List.of(first);
+        var second=ingredient(ids[1],factory);
+        if(second==null)return null;
+        if(ids.length==2)return List.of(first,second);
+        var values=new ITypedIngredient<?>[ids.length];
+        values[0]=first;
+        values[1]=second;
+        for(int i=2;i<ids.length;i++){
+            values[i]=ingredient(ids[i],factory);
+            if(values[i]==null)return null;
         }
-        return new RecipeIngredientSupplier(map);
+        return List.of(values);
+    }
+
+    RecipeIngredientSupplier restore(int[][] row,java.util.function.IntFunction<ITypedIngredient<?>> factory){
+        var map=scratch;
+        scratch=null;
+        if(map==null)map=new EnumMap<>(RecipeIngredientRole.class);
+        try{
+            for(var role:ROLES){
+                var ids=row[role.ordinal()];
+                if(ids==null)continue;
+                var values=group(ids,factory);
+                if(values==null)return null;
+                map.put(role,values);
+            }
+            return new RecipeIngredientSupplier(map);
+        }finally{
+            map.clear();
+            scratch=map;
+        }
     }
 }
