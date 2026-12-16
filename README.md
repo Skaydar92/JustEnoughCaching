@@ -1,5 +1,7 @@
 # JustEnoughCaching
 
+[ThinkPad 0.25 restart and reconnect timings](benchmarks/thinkpad-0.25.0-alpha.1.md)
+
 [0.25.0-alpha.1 GTCEu preview caching and join timings](releases/0.25.0-alpha.1/NOTES.md)
 
 [0.24.0-alpha.1 deferred WCWT previews](releases/0.24.0-alpha.1/NOTES.md)

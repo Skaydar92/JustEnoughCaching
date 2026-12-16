@@ -1,0 +1,5 @@
+run,cache,join_ms,inventory_ms,jei_seconds,registration_seconds,gt_plugin_ms,gt_batches_ms,replay_ms,modernfix_seconds,gt_multiblock_ms,gt_shapes_ms,gt_drops_ms,gt_drop_calls,gt_drop_hits,packet_to_event_ms,event_to_jei_ms
+A,disk,41526.445202,478.32725,25.03,17.04,2326,1030,3403,42.200676,,,,,,,
+B,disk,42202.322189,470.068544,25.01,16.53,2169,974,3539,43.003273,,,,,,,
+C,disk,42977.069498,513.066234,26.18,18.12,2263,957,3293,43.543438,,,,,,,
+A2,ram,32057.933629,236.2136,19.81,14.75,809.6,762,2449,32.126873,,,,,,,
